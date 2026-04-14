@@ -44,32 +44,23 @@ const intelligentImportFieldMappingPrompt = ai.definePrompt({
   name: 'intelligentImportFieldMappingPrompt',
   input: { schema: IntelligentImportFieldMappingInputSchema },
   output: { schema: IntelligentImportFieldMappingOutputSchema },
-  prompt: `You are an expert data mapper. Given a list of internal system data fields and a list of column/node names from an imported file, your task is to suggest the most appropriate mapping.
+  prompt: `You are an expert data mapper. Given a list of internal system data fields and a list of column names from an imported file, suggest the most appropriate mapping.
 
-Be intelligent and consider synonyms, abbreviations, and common data naming conventions (e.g., 'patrimony' -> 'patrimonyNumber', 'n_serie' -> 'serialNumber').
+CRITICAL RULES:
+1. Return ONLY a JSON object matching the requested schema.
+2. The "suggestedMappings" object MUST contain EVERY key from "System Data Fields".
+3. For each system field, find the best match in "File Column Names" (considering synonyms, typos, or translations).
+4. If no reasonable match exists for a field, use null as the value.
 
 System Data Fields:
 {{#each systemFieldNames}}
 - {{this}}
 {{/each}}
 
-File Column/Node Names:
+File Column Names:
 {{#each fileColumnNames}}
 - {{this}}
 {{/each}}
-
-Output your response as a JSON object with a single key "suggestedMappings". 
-The value of "suggestedMappings" must be an object where:
-- Keys are the System Data Fields.
-- Values are the most appropriate File Column/Node Names (or null if no match is found).
-
-Example output format:
-{
-  "suggestedMappings": {
-    "field1": "columnA",
-    "field2": null
-  }
-}
 `,
 });
 
@@ -80,10 +71,20 @@ const intelligentImportFieldMappingFlow = ai.defineFlow(
     outputSchema: IntelligentImportFieldMappingOutputSchema,
   },
   async (input) => {
-    const { output } = await intelligentImportFieldMappingPrompt(input);
-    if (!output || !output.suggestedMappings) {
-      throw new Error('Failed to generate suggested mappings from AI.');
+    try {
+      const { output } = await intelligentImportFieldMappingPrompt(input);
+      if (!output || !output.suggestedMappings) {
+        // Fallback: Return empty mappings if AI fails to format correctly
+        const fallback: Record<string, string | null> = {};
+        input.systemFieldNames.forEach(field => fallback[field] = null);
+        return { suggestedMappings: fallback };
+      }
+      return output;
+    } catch (error) {
+      console.error("AI Mapping Flow Error:", error);
+      const fallback: Record<string, string | null> = {};
+      input.systemFieldNames.forEach(field => fallback[field] = null);
+      return { suggestedMappings: fallback };
     }
-    return output;
   }
 );
