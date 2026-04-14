@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -16,7 +17,8 @@ import {
   ScanQrCode,
   Upload,
   ShieldCheck,
-  Settings
+  Settings,
+  CloudSync
 } from "lucide-react";
 
 const menuItems = [
@@ -28,6 +30,7 @@ const menuItems = [
   { label: "Manutenção", href: "/manutencao", icon: Hammer },
   { label: "Relatórios", href: "/relatorios", icon: FileText },
   { label: "Usuários", href: "/usuarios", icon: Users },
+  { label: "M365 Integração", href: "/integracao-microsoft", icon: CloudSync },
   { label: "Demissão", href: "/demissao", icon: UserX },
   { label: "Conferência", href: "/conferencia", icon: ScanQrCode },
   { label: "Importar Dados", href: "/importar-dados", icon: Upload },
