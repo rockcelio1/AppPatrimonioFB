@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import AuthenticatedLayout from "@/components/layout/authenticated-layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,11 @@ export default function ManutencaoPage() {
   const [filter, setFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState("");
   const [isNewMaintenanceOpen, setIsNewMaintenanceOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const filteredMaintenance = useMemo(() => {
     return MOCK_MAINTENANCE.filter(m => {
@@ -232,7 +237,9 @@ export default function ManutencaoPage() {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <Calendar className="h-3 w-3 text-slate-400" />
-                          <span className="text-xs">{new Date(m.entryDate).toLocaleDateString('pt-BR')}</span>
+                          <span className="text-xs">
+                            {mounted ? new Date(m.entryDate).toLocaleDateString('pt-BR') : "--/--/----"}
+                          </span>
                         </div>
                       </TableCell>
                       <TableCell>
