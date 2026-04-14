@@ -11,8 +11,8 @@ export const MOCK_USERS: User[] = [
     position: 'Diretor de TI',
     status: 'active',
     role: 'full',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: '2024-01-01T10:00:00Z',
+    updatedAt: '2024-01-01T10:00:00Z',
   },
   {
     id: 'u2',
@@ -23,8 +23,8 @@ export const MOCK_USERS: User[] = [
     position: 'Vendedor',
     status: 'active',
     role: 'user',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: '2024-02-15T14:30:00Z',
+    updatedAt: '2024-02-15T14:30:00Z',
   }
 ];
 
@@ -40,8 +40,8 @@ export const MOCK_EQUIPMENT: Equipment[] = [
     status: 'assigned',
     location: 'Sede - Bloco A',
     currentUser: 'u2',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: '2023-11-20T09:15:00Z',
+    updatedAt: '2023-11-20T09:15:00Z',
     warrantyEndDate: '2025-12-31',
   },
   {
@@ -53,8 +53,8 @@ export const MOCK_EQUIPMENT: Equipment[] = [
     serialNumber: 'SN_APPLE_99',
     status: 'available',
     location: 'Estoque Central',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: '2024-03-10T11:00:00Z',
+    updatedAt: '2024-03-10T11:00:00Z',
     warrantyEndDate: '2026-06-15',
   },
   {
@@ -66,8 +66,8 @@ export const MOCK_EQUIPMENT: Equipment[] = [
     serialNumber: 'SN_LG_33',
     status: 'maintenance',
     location: 'Oficina Externa',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: '2024-01-05T08:45:00Z',
+    updatedAt: '2024-01-05T08:45:00Z',
     warrantyEndDate: '2024-05-20',
   }
 ];
@@ -96,6 +96,6 @@ export const MOCK_AUDIT: AuditLog[] = [
     entityId: 'e2',
     beforeData: null,
     afterData: { patrimonyNumber: 'PAT0002' },
-    timestamp: new Date().toISOString(),
+    timestamp: '2024-05-20T10:00:00Z',
   }
 ];

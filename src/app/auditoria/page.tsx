@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import AuthenticatedLayout from "@/components/layout/authenticated-layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { 
@@ -27,6 +28,12 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default function AuditoriaPage() {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <AuthenticatedLayout>
       <div className="flex flex-col gap-6">
@@ -78,7 +85,10 @@ export default function AuditoriaPage() {
                   {MOCK_AUDIT.map((log) => (
                     <TableRow key={log.id}>
                       <TableCell className="text-xs whitespace-nowrap">
-                        {format(new Date(log.timestamp), "dd/MM/yyyy HH:mm:ss", { locale: ptBR })}
+                        {mounted 
+                          ? format(new Date(log.timestamp), "dd/MM/yyyy HH:mm:ss", { locale: ptBR }) 
+                          : "---"
+                        }
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
@@ -107,7 +117,6 @@ export default function AuditoriaPage() {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {/* Fill some empty rows for aesthetic */}
                   {[1, 2, 3, 4].map((i) => (
                     <TableRow key={`empty-${i}`}>
                       <TableCell className="text-xs text-muted-foreground/50">--/--/---- --:--:--</TableCell>
