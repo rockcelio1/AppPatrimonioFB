@@ -77,7 +77,6 @@ export function SidebarNav() {
             <item.icon className="h-4 w-4 shrink-0 transition-transform group-hover:scale-110" />
             {!isCollapsed && <span className="truncate">{item.label}</span>}
             
-            {/* Efeito de Brilho Azul (Shine Animation) */}
             <div className="absolute inset-0 -translate-x-full group-hover:animate-menu-shine pointer-events-none">
               <div className="h-full w-1/2 bg-gradient-to-r from-transparent via-primary/10 to-transparent skew-x-[-25deg]" />
             </div>
@@ -103,8 +102,8 @@ export function SidebarNav() {
             <Tooltip>
               <TooltipTrigger asChild>
                 <AccordionTrigger className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary hover:bg-primary/5 hover:no-underline",
-                  (pathname === "/usuarios" || pathname === "/integracao-microsoft") && "text-primary"
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary hover:bg-primary/5 hover:no-underline [&>svg]:ml-auto",
+                  (pathname === "/usuarios" || pathname === "/integracao-microsoft") && "text-primary bg-primary/5"
                 )}>
                   <div className="flex items-center gap-3">
                     <Users className="h-4 w-4 shrink-0" />
