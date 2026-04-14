@@ -12,7 +12,8 @@ import {
   History,
   PlusCircle,
   ScanQrCode,
-  Upload
+  Upload,
+  LogOut
 } from "lucide-react";
 import { 
   BarChart, 
@@ -27,6 +28,7 @@ import {
   Cell 
 } from "recharts";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const dataSummary = [
   { name: 'Jan', equipments: 400, loans: 240 },
@@ -45,12 +47,29 @@ const categoryData = [
 ];
 
 export default function DashboardPage() {
+  const router = useRouter();
+
+  const handleLogout = () => {
+    sessionStorage.clear();
+    router.push("/login");
+  };
+
   return (
     <AuthenticatedLayout>
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">Dashboard Geral</h1>
-          <p className="text-muted-foreground">Bem-vindo ao sistema de Patrimônio. Visão geral do inventário e operações.</p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-col gap-2">
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Dashboard Geral</h1>
+            <p className="text-muted-foreground">Bem-vindo ao sistema de Patrimônio. Visão geral do inventário e operações.</p>
+          </div>
+          <Button 
+            variant="outline" 
+            className="gap-2 text-destructive border-destructive/20 hover:bg-destructive/10 hover:text-destructive transition-all"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-4 w-4" />
+            Sair do Sistema
+          </Button>
         </div>
 
         {/* Stats Grid */}
