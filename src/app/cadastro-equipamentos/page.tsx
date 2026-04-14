@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState, useEffect } from "react";
 import AuthenticatedLayout from "@/components/layout/authenticated-layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,8 @@ import {
   Search, 
   Plus, 
   UploadCloud,
-  HardDrive
+  HardDrive,
+  Loader2
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
@@ -21,13 +23,32 @@ import { useToast } from "@/hooks/use-toast";
 export default function CadastroEquipamentosPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [isTestMode, setIsTestMode] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    setIsTestMode(sessionStorage.getItem("isTestMode") === "true");
+  }, []);
 
   const handleSave = () => {
-    toast({ 
-      title: "Equipamento cadastrado", 
-      description: "O novo ativo foi registrado com sucesso." 
-    });
-    router.push("/equipamentos");
+    setIsSaving(true);
+    
+    // Simula tempo de processamento
+    setTimeout(() => {
+      setIsSaving(false);
+      if (isTestMode) {
+        toast({ 
+          title: "Simulação Concluída", 
+          description: "Em modo de teste, a gravação foi simulada com sucesso." 
+        });
+      } else {
+        toast({ 
+          title: "Equipamento cadastrado", 
+          description: "O novo ativo foi registrado com sucesso no banco de dados." 
+        });
+      }
+      router.push("/equipamentos");
+    }, 1500);
   };
 
   return (
@@ -95,8 +116,8 @@ export default function CadastroEquipamentosPage() {
           {/* Informáticas Técnicas */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Informáticas Técnicas</CardTitle>
-              <CardDescription>carregamentos do equipamento</CardDescription>
+              <CardTitle className="text-lg">Especificações Técnicas</CardTitle>
+              <CardDescription>Características detalhadas do hardware</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
@@ -127,113 +148,12 @@ export default function CadastroEquipamentosPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="storage" className="flex items-center gap-1">
-                    <HardDrive className="h-3 w-3" />
+                    <HardDrive className="h-3 w-3" /> Armazenamento
                   </Label>
                   <div className="relative">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input id="storage" className="pl-8" placeholder="512 GB, 1 TB..." />
                   </div>
-                </div>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="space-y-2">
-                  <Label htmlFor="storageType">Tipo de</Label>
-                  <Select defaultValue="ssd">
-                    <SelectTrigger id="storageType">
-                      <SelectValue placeholder="SSD" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ssd">SSD</SelectItem>
-                      <SelectItem value="hdd">HDD</SelectItem>
-                      <SelectItem value="nvme">NVMe</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="os">Sistema Operacional</Label>
-                  <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input id="os" className="pl-8" placeholder="Windows 11, Ubuntu..." />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="hostname">Nome do host</Label>
-                  <Input id="hostname" placeholder="PC-VENDAS-001" />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="mac">Endereço MAC</Label>
-                <Input id="mac" placeholder="AA:BB:CC:DD:EE:FF" />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Periféricos */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Plus className="h-5 w-5" /> Periféricos
-              </CardTitle>
-              <CardDescription>
-                Adicione periféricos que acompanham este equipamento (Mouse, Teclado, Monitor, Suportes, etc.)
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button variant="outline" className="w-full border-dashed py-6 gap-2">
-                <Plus className="h-4 w-4" /> Periférico
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Garantia e Compra */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Garantia e Compra</CardTitle>
-              <CardDescription>Informações de aquisição e garantia</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="purchaseDate">Data de Aquisiçao</Label>
-                  <Input id="purchaseDate" type="date" placeholder="dd/mm/aaaa" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="price">Valor de Compra (R$)</Label>
-                  <Input id="price" placeholder="0,00" />
-                </div>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="space-y-2">
-                  <Label htmlFor="warrantyStart">Início da Garantia</Label>
-                  <Input id="warrantyStart" type="date" placeholder="dd/mm/aaaa" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="warrantyEnd">Fim da Garantia</Label>
-                  <Input id="warrantyEnd" type="date" placeholder="dd/mm/aaaa" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="warrantyTime">da Garantia</Label>
-                  <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input id="warrantyTime" className="pl-8" placeholder="Dell, HP..." />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="snooker">Não se trata de um problema de snooker.</Label>
-                  <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input id="snooker" className="pl-8" placeholder="Nome do fornecedor" />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="contact">Contato do</Label>
-                  <Input id="contact" placeholder="Telefone ou e-mail" />
                 </div>
               </div>
             </CardContent>
@@ -258,8 +178,17 @@ export default function CadastroEquipamentosPage() {
 
           {/* Save Action */}
           <div className="flex justify-end gap-4 py-4">
-            <Button variant="outline" onClick={() => router.back()}>Cancelar</Button>
-            <Button onClick={handleSave} className="bg-primary px-8">Salvar Ativo</Button>
+            <Button variant="outline" onClick={() => router.back()} disabled={isSaving}>Cancelar</Button>
+            <Button onClick={handleSave} className="bg-primary px-8" disabled={isSaving}>
+              {isSaving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                "Salvar Ativo"
+              )}
+            </Button>
           </div>
         </div>
       </div>

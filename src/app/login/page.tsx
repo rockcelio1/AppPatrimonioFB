@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,17 +8,37 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setIsLoading(true);
 
-    // Simulate login
+    // Lógica para usuário de teste
+    if (email === "teste" && password === "teste") {
+      setTimeout(() => {
+        sessionStorage.setItem("isTestMode", "true");
+        sessionStorage.setItem("testSessionStart", Date.now().toString());
+        setIsLoading(false);
+        toast({
+          title: "Modo de Teste Ativado",
+          description: "Você entrou como usuário de teste. Nenhum dado será gravado.",
+        });
+        router.push("/dashboard");
+      }, 1000);
+      return;
+    }
+
+    // Simulação de login real (Firebase Auth seria chamado aqui)
     setTimeout(() => {
+      sessionStorage.removeItem("isTestMode");
       setIsLoading(false);
       router.push("/dashboard");
     }, 1000);
@@ -34,19 +55,20 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">Patrimônio</CardTitle>
           <CardDescription>
-            Insira suas credenciais corporativas para acessar o sistema
+            Insira suas credenciais corporativas ou use <b>teste/teste</b>
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">E-mail Corporativo</Label>
+              <Label htmlFor="email">Usuário ou E-mail</Label>
               <Input 
                 id="email" 
-                type="email" 
                 placeholder="nome@empresa.com" 
                 required 
                 className="focus-visible:ring-primary"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div className="space-y-2">
@@ -61,6 +83,8 @@ export default function LoginPage() {
                 type="password" 
                 required 
                 className="focus-visible:ring-primary"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90" disabled={isLoading}>
