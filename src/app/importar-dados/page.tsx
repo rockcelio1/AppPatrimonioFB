@@ -15,7 +15,8 @@ import {
   ArrowRight,
   ArrowLeft,
   Loader2,
-  Table as TableIcon
+  Table as TableIcon,
+  FileCode
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -81,6 +82,11 @@ export default function ImportarDadosPage() {
     }, 2000);
   };
 
+  const getFileIcon = (fileName: string) => {
+    if (fileName.endsWith('.json')) return <FileCode className="h-8 w-8 text-primary" />;
+    return <FileSpreadsheet className="h-8 w-8 text-primary" />;
+  };
+
   return (
     <AuthenticatedLayout>
       <div className="flex flex-col gap-6">
@@ -124,7 +130,7 @@ export default function ImportarDadosPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Importação de Equipamentos</CardTitle>
-                <CardDescription>Formatos aceitos: XLSX, CSV, XLS. O sistema utilizará IA para identificar as colunas.</CardDescription>
+                <CardDescription>Formatos aceitos: XLSX, CSV, XLS e JSON. O sistema utilizará IA para identificar as colunas.</CardDescription>
               </CardHeader>
               <CardContent className="min-h-[300px] flex flex-col items-center justify-center p-8">
                 {currentStep === 'upload' && (
@@ -135,16 +141,22 @@ export default function ImportarDadosPage() {
                       </div>
                       <div className="text-center">
                         <p className="font-semibold">Clique ou arraste o arquivo aqui</p>
-                        <p className="text-sm text-muted-foreground">XLSX, CSV ou XLS até 10MB</p>
+                        <p className="text-sm text-muted-foreground">XLSX, CSV, XLS ou JSON até 10MB</p>
                       </div>
-                      <Input type="file" className="hidden" id="file-upload" onChange={handleFileUpload} accept=".xlsx,.csv,.xls" />
+                      <Input 
+                        type="file" 
+                        className="hidden" 
+                        id="file-upload" 
+                        onChange={handleFileUpload} 
+                        accept=".xlsx,.csv,.xls,.json" 
+                      />
                       <Button asChild variant="secondary">
                         <label htmlFor="file-upload" className="cursor-pointer">Selecionar Arquivo</label>
                       </Button>
                     </div>
                     {selectedFile && (
                       <div className="flex items-center gap-3 p-3 bg-primary/5 rounded-lg border border-primary/20">
-                        <FileSpreadsheet className="h-8 w-8 text-primary" />
+                        {getFileIcon(selectedFile.name)}
                         <div className="flex-1 overflow-hidden">
                           <p className="text-sm font-medium truncate">{selectedFile.name}</p>
                           <p className="text-xs text-muted-foreground">{(selectedFile.size / 1024).toFixed(1)} KB</p>
