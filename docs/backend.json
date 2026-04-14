@@ -1,0 +1,1569 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents an internal user of the system, potentially synchronized with an external identity provider like Microsoft 365. This entity stores core profile information and system-specific data like roles and phone numbers.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Corporate email address of the user.",
+          "format": "email"
+        },
+        "employeeId": {
+          "type": "string",
+          "description": "Employee identification number (matrícula)."
+        },
+        "department": {
+          "type": "string",
+          "description": "Department where the user works."
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "Job title or position of the user."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the user (e.g., Active, Inactive, On Leave)."
+        },
+        "roleId": {
+          "type": "string",
+          "description": "Reference to the user's role, defining their permissions within the system. (Relationship: Role 1:N User)"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Mobile or business phone number of the user."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes or observations about the user."
+        },
+        "microsoftUserId": {
+          "type": "string",
+          "description": "Unique identifier for the user in Microsoft Graph, if synchronized. Used for linking local users to Microsoft 365 accounts."
+        },
+        "userPrincipalName": {
+          "type": "string",
+          "description": "User Principal Name (UPN) from Microsoft 365, often similar to email."
+        },
+        "accountEnabled": {
+          "type": "boolean",
+          "description": "Indicates if the user's account is enabled in Microsoft 365."
+        },
+        "onPremisesSamAccountName": {
+          "type": "string",
+          "description": "sAMAccountName for users synchronized from on-premises Active Directory."
+        },
+        "onPremisesUserPrincipalName": {
+          "type": "string",
+          "description": "User Principal Name for users synchronized from on-premises Active Directory."
+        },
+        "microsoftCreatedDateTime": {
+          "type": "string",
+          "description": "Timestamp when the user account was created in Microsoft 365.",
+          "format": "date-time"
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Company name associated with the user in Microsoft 365."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "Preferred language of the user in Microsoft 365 (e.g., 'en-US', 'pt-BR')."
+        },
+        "employeeType": {
+          "type": "string",
+          "description": "Employee type (e.g., 'Full-time', 'Contractor') from Microsoft 365."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "employeeId",
+        "department",
+        "status",
+        "roleId"
+      ]
+    },
+    "Role": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Role",
+      "type": "object",
+      "description": "Defines user roles within the system, dictating access permissions and capabilities.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Role entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the role (e.g., 'admin', 'technician', 'user')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the role's responsibilities and permissions."
+        },
+        "permissions": {
+          "type": "array",
+          "description": "List of specific permissions granted to this role.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "permissions"
+      ]
+    },
+    "Equipment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Equipment",
+      "type": "object",
+      "description": "Represents a physical asset or equipment item within the inventory.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Equipment entity."
+        },
+        "patrimonyNumber": {
+          "type": "string",
+          "description": "Unique patrimony number for the equipment."
+        },
+        "qrCode": {
+          "type": "string",
+          "description": "QR Code identifier associated with the equipment."
+        },
+        "barcode": {
+          "type": "string",
+          "description": "Barcode identifier associated with the equipment."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to the equipment's category. (Relationship: Category 1:N Equipment)"
+        },
+        "brand": {
+          "type": "string",
+          "description": "Brand of the equipment."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model of the equipment."
+        },
+        "serialNumber": {
+          "type": "string",
+          "description": "Serial number of the equipment."
+        },
+        "serviceTag": {
+          "type": "string",
+          "description": "Service tag or asset tag of the equipment."
+        },
+        "cpu": {
+          "type": "string",
+          "description": "CPU specification of the equipment."
+        },
+        "ram": {
+          "type": "string",
+          "description": "RAM specification of the equipment."
+        },
+        "storage": {
+          "type": "string",
+          "description": "Storage capacity of the equipment."
+        },
+        "storageType": {
+          "type": "string",
+          "description": "Type of storage (e.g., SSD, HDD)."
+        },
+        "operatingSystem": {
+          "type": "string",
+          "description": "Operating system installed on the equipment."
+        },
+        "hostname": {
+          "type": "string",
+          "description": "Network hostname of the equipment."
+        },
+        "macAddress": {
+          "type": "string",
+          "description": "MAC address of the equipment's network interface."
+        },
+        "purchaseDate": {
+          "type": "string",
+          "description": "Date of purchase for the equipment.",
+          "format": "date"
+        },
+        "purchaseValue": {
+          "type": "number",
+          "description": "Purchase value of the equipment."
+        },
+        "warrantyStartDate": {
+          "type": "string",
+          "description": "Start date of the equipment's warranty.",
+          "format": "date"
+        },
+        "warrantyEndDate": {
+          "type": "string",
+          "description": "End date of the equipment's warranty.",
+          "format": "date"
+        },
+        "supplierId": {
+          "type": "string",
+          "description": "Reference to the supplier from whom the equipment was purchased. (Relationship: Supplier 1:N Equipment)"
+        },
+        "supplierContact": {
+          "type": "string",
+          "description": "Contact information for the supplier."
+        },
+        "invoiceUrl": {
+          "type": "string",
+          "description": "URL to the purchase invoice document.",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current operational status of the equipment (e.g., 'Available', 'In Use', 'In Maintenance', 'Loaned', 'Retired')."
+        },
+        "locationId": {
+          "type": "string",
+          "description": "Reference to the physical location of the equipment. (Relationship: Location 1:N Equipment)"
+        },
+        "notes": {
+          "type": "string",
+          "description": "General observations or specific details about the equipment."
+        },
+        "currentUserId": {
+          "type": "string",
+          "description": "Reference to the ID of the user currently responsible for the equipment, if any. (Relationship: User 1:N Equipment)"
+        }
+      },
+      "required": [
+        "id",
+        "patrimonyNumber",
+        "categoryId",
+        "brand",
+        "model",
+        "serialNumber",
+        "status",
+        "locationId",
+        "purchaseDate"
+      ]
+    },
+    "Peripheral": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Peripheral",
+      "type": "object",
+      "description": "Represents a peripheral device that can be associated with an equipment or a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Peripheral entity."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type or category of the peripheral (e.g., 'Mouse', 'Keyboard', 'Monitor')."
+        },
+        "patrimonyNumber": {
+          "type": "string",
+          "description": "Unique patrimony number for the peripheral."
+        },
+        "serialNumber": {
+          "type": "string",
+          "description": "Serial number of the peripheral."
+        },
+        "brand": {
+          "type": "string",
+          "description": "Brand of the peripheral."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model of the peripheral."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current operational status of the peripheral (e.g., 'Available', 'In Use', 'Defective')."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes or observations about the peripheral."
+        },
+        "equipmentId": {
+          "type": "string",
+          "description": "Reference to the equipment this peripheral is currently linked to. (Relationship: Equipment 1:N Peripheral)"
+        },
+        "currentUserId": {
+          "type": "string",
+          "description": "Reference to the user currently responsible for this peripheral, if not linked to an equipment. (Relationship: User 1:N Peripheral)"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "patrimonyNumber",
+        "brand",
+        "model",
+        "status"
+      ]
+    },
+    "Loan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Loan",
+      "type": "object",
+      "description": "Manages the lending of equipment and peripherals to users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Loan entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the user who borrowed the item(s). (Relationship: User 1:N Loan)"
+        },
+        "equipmentId": {
+          "type": "string",
+          "description": "Reference to the main equipment borrowed. (Relationship: Equipment 1:N Loan)"
+        },
+        "peripheralIds": {
+          "type": "array",
+          "description": "References to any peripherals borrowed alongside the main equipment. (Relationship: Peripheral N:N Loan)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "loanDate": {
+          "type": "string",
+          "description": "Date and time when the loan was initiated.",
+          "format": "date-time"
+        },
+        "expectedReturnDate": {
+          "type": "string",
+          "description": "Expected date and time for the return of the item(s).",
+          "format": "date-time"
+        },
+        "returnDate": {
+          "type": "string",
+          "description": "Actual date and time when the item(s) were returned.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the loan (e.g., 'Active', 'Returned', 'Overdue', 'Canceled')."
+        },
+        "responsibleTermUrl": {
+          "type": "string",
+          "description": "URL to the signed term of responsibility document.",
+          "format": "uri"
+        },
+        "electronicSignature": {
+          "type": "string",
+          "description": "Data representing the electronic signature for the loan agreement."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "loanDate",
+        "expectedReturnDate",
+        "status"
+      ]
+    },
+    "Maintenance": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Maintenance",
+      "type": "object",
+      "description": "Records maintenance activities performed on equipment.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Maintenance entity."
+        },
+        "equipmentId": {
+          "type": "string",
+          "description": "Reference to the equipment undergoing maintenance. (Relationship: Equipment 1:N Maintenance)"
+        },
+        "problemDescription": {
+          "type": "string",
+          "description": "Detailed description of the problem reported for maintenance."
+        },
+        "maintenanceCompanyId": {
+          "type": "string",
+          "description": "Reference to the company responsible for the maintenance. (Relationship: MaintenanceCompany 1:N Maintenance)"
+        },
+        "entryDate": {
+          "type": "string",
+          "description": "Date when the equipment entered maintenance.",
+          "format": "date"
+        },
+        "expectedCompletionDate": {
+          "type": "string",
+          "description": "Expected date for the maintenance to be completed.",
+          "format": "date"
+        },
+        "completionDate": {
+          "type": "string",
+          "description": "Actual date when the maintenance was completed.",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the maintenance (e.g., 'Open', 'In Progress', 'Resolved', 'Canceled')."
+        },
+        "laborCost": {
+          "type": "number",
+          "description": "Cost of labor for the maintenance service."
+        },
+        "totalCost": {
+          "type": "number",
+          "description": "Total cost of the maintenance, including labor and parts."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes or observations about the maintenance."
+        }
+      },
+      "required": [
+        "id",
+        "equipmentId",
+        "problemDescription",
+        "maintenanceCompanyId",
+        "entryDate",
+        "status"
+      ]
+    },
+    "MaintenancePart": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MaintenancePart",
+      "type": "object",
+      "description": "Details of parts used in a maintenance operation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MaintenancePart entity."
+        },
+        "maintenanceId": {
+          "type": "string",
+          "description": "Reference to the maintenance record this part belongs to. (Relationship: Maintenance 1:N MaintenancePart)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name or description of the part used."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the part."
+        },
+        "cost": {
+          "type": "number",
+          "description": "Cost of a single unit of the part."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity of the part used."
+        }
+      },
+      "required": [
+        "id",
+        "maintenanceId",
+        "name",
+        "cost",
+        "quantity"
+      ]
+    },
+    "MaintenanceCompany": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MaintenanceCompany",
+      "type": "object",
+      "description": "Information about companies that provide maintenance services.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MaintenanceCompany entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the maintenance company."
+        },
+        "contactPerson": {
+          "type": "string",
+          "description": "Primary contact person at the company."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the maintenance company."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the maintenance company.",
+          "format": "email"
+        },
+        "address": {
+          "type": "string",
+          "description": "Physical address of the maintenance company."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "AssignmentHistory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AssignmentHistory",
+      "type": "object",
+      "description": "Records the history of equipment and peripheral assignments to users or other equipment.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AssignmentHistory entity."
+        },
+        "entityType": {
+          "type": "string",
+          "description": "Type of entity being assigned (e.g., 'Equipment', 'Peripheral')."
+        },
+        "entityId": {
+          "type": "string",
+          "description": "ID of the equipment or peripheral entity being assigned."
+        },
+        "assignedToUserId": {
+          "type": "string",
+          "description": "Reference to the user to whom the item was assigned. (Relationship: User 1:N AssignmentHistory)"
+        },
+        "assignedById": {
+          "type": "string",
+          "description": "Reference to the user who performed the assignment. (Relationship: User 1:N AssignmentHistory)"
+        },
+        "assignmentDate": {
+          "type": "string",
+          "description": "Date and time when the assignment started.",
+          "format": "date-time"
+        },
+        "unassignmentDate": {
+          "type": "string",
+          "description": "Date and time when the assignment ended (if applicable).",
+          "format": "date-time"
+        },
+        "assignmentReason": {
+          "type": "string",
+          "description": "Reason for the assignment or unassignment."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes about the assignment event."
+        }
+      },
+      "required": [
+        "id",
+        "entityType",
+        "entityId",
+        "assignedToUserId",
+        "assignedById",
+        "assignmentDate",
+        "assignmentReason"
+      ]
+    },
+    "AuditLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AuditLog",
+      "type": "object",
+      "description": "Immutable log of critical actions and data changes within the system for auditing purposes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AuditLog entry."
+        },
+        "actorUserId": {
+          "type": "string",
+          "description": "Reference to the user who performed the action. (Relationship: User 1:N AuditLog)"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Name of the user who performed the action."
+        },
+        "action": {
+          "type": "string",
+          "description": "Type of action performed (e.g., 'CREATE', 'UPDATE', 'DELETE', 'LOAN', 'RETURN', 'LOGIN')."
+        },
+        "entityType": {
+          "type": "string",
+          "description": "Type of entity affected by the action (e.g., 'Equipment', 'User', 'Loan')."
+        },
+        "entityId": {
+          "type": "string",
+          "description": "ID of the entity affected by the action."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A brief summary of the change or action."
+        },
+        "beforeData": {
+          "type": "string",
+          "description": "JSON string representing the state of the entity before the change."
+        },
+        "afterData": {
+          "type": "string",
+          "description": "JSON string representing the state of the entity after the change."
+        },
+        "metadata": {
+          "type": "string",
+          "description": "JSON string containing additional contextual metadata about the action."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Date and time when the action occurred.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "actorUserId",
+        "action",
+        "entityType",
+        "entityId",
+        "timestamp"
+      ]
+    },
+    "Attachment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Attachment",
+      "type": "object",
+      "description": "Stores metadata for files attached to various entities in the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Attachment entity."
+        },
+        "entityType": {
+          "type": "string",
+          "description": "Type of entity to which the file is attached (e.g., 'Equipment', 'Maintenance', 'Loan')."
+        },
+        "entityId": {
+          "type": "string",
+          "description": "ID of the entity to which the file is attached."
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Original name of the uploaded file."
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "URL where the file is stored (e.g., Firebase Storage).",
+          "format": "uri"
+        },
+        "fileType": {
+          "type": "string",
+          "description": "MIME type or file extension of the attachment (e.g., 'application/pdf', 'image/jpeg')."
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "Date and time when the file was uploaded.",
+          "format": "date-time"
+        },
+        "uploadedByUserId": {
+          "type": "string",
+          "description": "Reference to the user who uploaded the file. (Relationship: User 1:N Attachment)"
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the attachment's content."
+        }
+      },
+      "required": [
+        "id",
+        "entityType",
+        "entityId",
+        "fileName",
+        "fileUrl",
+        "fileType",
+        "uploadDate",
+        "uploadedByUserId"
+      ]
+    },
+    "EquipmentWriteOff": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EquipmentWriteOff",
+      "type": "object",
+      "description": "Records the process of writing off or retiring an equipment from the inventory.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the EquipmentWriteOff entity."
+        },
+        "equipmentId": {
+          "type": "string",
+          "description": "Reference to the equipment being written off. (Relationship: Equipment 1:N EquipmentWriteOff)"
+        },
+        "writeOffDate": {
+          "type": "string",
+          "description": "Date when the equipment was officially written off.",
+          "format": "date"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reason for the equipment write-off (e.g., 'Obsolete', 'Damaged Beyond Repair', 'Lost')."
+        },
+        "approvedByUserId": {
+          "type": "string",
+          "description": "Reference to the user who approved the write-off. (Relationship: User 1:N EquipmentWriteOff)"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes about the write-off process."
+        },
+        "documentationUrl": {
+          "type": "string",
+          "description": "URL to supporting documentation for the write-off.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "equipmentId",
+        "writeOffDate",
+        "reason",
+        "approvedByUserId"
+      ]
+    },
+    "Location": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Location",
+      "type": "object",
+      "description": "Defines physical locations where equipment can be stored or assigned.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Location entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the location (e.g., 'Main Office - Floor 3', 'Warehouse A')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the location."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Categorizes equipment items for better organization and reporting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the category (e.g., 'Laptops', 'Monitors', 'Printers')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the category."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Supplier": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Supplier",
+      "type": "object",
+      "description": "Information about suppliers from whom equipment or parts are purchased.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Supplier entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the supplier."
+        },
+        "contactPerson": {
+          "type": "string",
+          "description": "Primary contact person at the supplier."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the supplier."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the supplier.",
+          "format": "email"
+        },
+        "address": {
+          "type": "string",
+          "description": "Physical address of the supplier."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "MicrosoftIntegrationSettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MicrosoftIntegrationSettings",
+      "type": "object",
+      "description": "Stores configuration settings for the Microsoft 365 user synchronization.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MicrosoftIntegrationSettings entity. Expected to be a single record, e.g., 'default'."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name for this integration configuration."
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Azure Active Directory Tenant ID for the Microsoft 365 environment."
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Application (client) ID registered in Azure AD for this integration."
+        },
+        "clientSecretRef": {
+          "type": "string",
+          "description": "Reference or identifier to the Client Secret, which MUST be stored securely (e.g., in Firebase Secrets Manager or environment variables) and NOT directly in this entity. The frontend should never handle the actual secret value."
+        },
+        "tenantDomain": {
+          "type": "string",
+          "description": "Primary domain of the Microsoft 365 tenant (e.g., 'yourcompany.onmicrosoft.com')."
+        },
+        "graphBaseUrl": {
+          "type": "string",
+          "description": "Base URL for Microsoft Graph API calls (e.g., 'https://graph.microsoft.com/v1.0').",
+          "format": "uri"
+        },
+        "syncScope": {
+          "type": "string",
+          "description": "Scope of users to synchronize (e.g., 'All Users', 'Specific Departments')."
+        },
+        "syncMode": {
+          "type": "string",
+          "description": "Default synchronization mode (e.g., 'Delta', 'Full')."
+        },
+        "scheduledSyncInterval": {
+          "type": "string",
+          "description": "Interval for automatic scheduled synchronizations (e.g., 'hourly', 'daily')."
+        },
+        "emailDomainFilter": {
+          "type": "array",
+          "description": "List of email domains to filter users for synchronization. Only users with these email domains will be considered.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "departmentFilter": {
+          "type": "array",
+          "description": "List of department names to filter users for synchronization.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "companyNameFilter": {
+          "type": "array",
+          "description": "List of company names to filter users for synchronization.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "employeeTypeFilter": {
+          "type": "array",
+          "description": "List of employee types to filter users for synchronization.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "accountEnabledFilter": {
+          "type": "boolean",
+          "description": "If true, only synchronize users with 'accountEnabled: true' in Microsoft 365. If false or null, synchronize all."
+        },
+        "disabledUserPolicy": {
+          "type": "string",
+          "description": "Policy for handling users marked as disabled in Microsoft 365 (e.g., 'Mark Inactive Locally', 'Do Nothing')."
+        },
+        "missingUserPolicy": {
+          "type": "string",
+          "description": "Policy for handling users who disappear from the Microsoft 365 source (e.g., 'Mark Inactive Locally', 'Ignore', 'Notify Admin')."
+        },
+        "primaryMatchKey": {
+          "type": "string",
+          "description": "The primary key used to match Microsoft 365 users to local users (e.g., 'microsoftUserId', 'userPrincipalName', 'email', 'employeeId')."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the integration is currently active and running scheduled synchronizations."
+        },
+        "lastUpdatedByUserId": {
+          "type": "string",
+          "description": "Reference to the user who last updated these settings. (Relationship: User 1:N MicrosoftIntegrationSettings)"
+        },
+        "lastUpdatedDate": {
+          "type": "string",
+          "description": "Date and time when the settings were last updated.",
+          "format": "date-time"
+        },
+        "webhookEnabled": {
+          "type": "boolean",
+          "description": "Indicates if Microsoft Graph Change Notifications (webhooks) are enabled for faster synchronization."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "tenantId",
+        "clientId",
+        "clientSecretRef",
+        "tenantDomain",
+        "graphBaseUrl",
+        "isActive",
+        "primaryMatchKey"
+      ]
+    },
+    "MicrosoftSyncRun": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MicrosoftSyncRun",
+      "type": "object",
+      "description": "Records details of each Microsoft 365 user synchronization execution.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MicrosoftSyncRun entity."
+        },
+        "syncType": {
+          "type": "string",
+          "description": "Type of synchronization performed (e.g., 'FULL', 'DELTA', 'WEBHOOK_TRIGGERED', 'RETRY')."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Date and time when the synchronization run started.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "Date and time when the synchronization run finished.",
+          "format": "date-time"
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Total duration of the synchronization run in seconds."
+        },
+        "status": {
+          "type": "string",
+          "description": "Overall status of the synchronization run (e.g., 'SUCCESS', 'FAILED', 'RUNNING', 'PARTIAL_SUCCESS')."
+        },
+        "usersCreatedCount": {
+          "type": "number",
+          "description": "Number of new users created in the local system during this run."
+        },
+        "usersUpdatedCount": {
+          "type": "number",
+          "description": "Number of existing local users updated during this run."
+        },
+        "usersDisabledCount": {
+          "type": "number",
+          "description": "Number of local users disabled/inactivated during this run."
+        },
+        "usersIgnoredCount": {
+          "type": "number",
+          "description": "Number of Microsoft 365 users ignored due to filters or policies."
+        },
+        "usersWithErrorCount": {
+          "type": "number",
+          "description": "Number of users that resulted in an error during processing."
+        },
+        "deltaTokenUsed": {
+          "type": "string",
+          "description": "The Microsoft Graph delta token used to initiate this delta synchronization."
+        },
+        "newDeltaToken": {
+          "type": "string",
+          "description": "The new Microsoft Graph delta token generated at the end of this run for future delta syncs."
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "Detailed error message if the synchronization run failed."
+        },
+        "warnings": {
+          "type": "string",
+          "description": "Summary of warnings encountered during the synchronization run."
+        },
+        "triggeredByUserId": {
+          "type": "string",
+          "description": "Reference to the user who manually triggered this synchronization, if applicable. (Relationship: User 1:N MicrosoftSyncRun)"
+        },
+        "triggerSource": {
+          "type": "string",
+          "description": "Source that triggered the synchronization (e.g., 'MANUAL', 'SCHEDULED', 'WEBHOOK')."
+        }
+      },
+      "required": [
+        "id",
+        "syncType",
+        "startDate",
+        "status"
+      ]
+    },
+    "MicrosoftSyncRunItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MicrosoftSyncRunItem",
+      "type": "object",
+      "description": "Logs details for each individual user processed during a Microsoft 365 synchronization run.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MicrosoftSyncRunItem entity."
+        },
+        "syncRunId": {
+          "type": "string",
+          "description": "Reference to the parent synchronization run. (Relationship: MicrosoftSyncRun 1:N MicrosoftSyncRunItem)"
+        },
+        "microsoftUserId": {
+          "type": "string",
+          "description": "Unique identifier of the user in Microsoft Graph."
+        },
+        "userPrincipalName": {
+          "type": "string",
+          "description": "User Principal Name of the Microsoft 365 user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the Microsoft 365 user.",
+          "format": "email"
+        },
+        "action": {
+          "type": "string",
+          "description": "Action performed on the local user record (e.g., 'CREATED', 'UPDATED', 'DISABLED', 'IGNORED', 'CONFLICT', 'ERROR')."
+        },
+        "localUserId": {
+          "type": "string",
+          "description": "Reference to the local User entity, if a match was found or created. (Relationship: User 1:N MicrosoftSyncRunItem)"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Brief explanation for the action (e.g., 'New user found', 'Account disabled in M365')."
+        },
+        "beforeData": {
+          "type": "string",
+          "description": "JSON string summary of the local user data BEFORE the synchronization, if applicable."
+        },
+        "afterData": {
+          "type": "string",
+          "description": "JSON string summary of the local user data AFTER the synchronization, if applicable."
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "Specific error message if processing this user failed."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Date and time when this user item was processed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "syncRunId",
+        "microsoftUserId",
+        "action",
+        "timestamp"
+      ]
+    },
+    "MicrosoftDeltaState": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MicrosoftDeltaState",
+      "type": "object",
+      "description": "Stores the latest Microsoft Graph delta token and related information for incremental synchronizations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MicrosoftDeltaState entity. Expected to be a single record, e.g., 'current'."
+        },
+        "deltaToken": {
+          "type": "string",
+          "description": "The current Microsoft Graph delta token used for subsequent incremental syncs."
+        },
+        "lastSyncDate": {
+          "type": "string",
+          "description": "Date and time of the last successful synchronization that generated this delta token.",
+          "format": "date-time"
+        },
+        "nextExpectedSyncDate": {
+          "type": "string",
+          "description": "The calculated next expected date and time for the scheduled delta synchronization.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "deltaToken",
+        "lastSyncDate"
+      ]
+    },
+    "MicrosoftWebhookState": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MicrosoftWebhookState",
+      "type": "object",
+      "description": "Manages the state of Microsoft Graph Change Notifications (webhooks) for real-time updates.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MicrosoftWebhookState entity. Expected to be a single record, e.g., 'users'."
+        },
+        "subscriptionId": {
+          "type": "string",
+          "description": "The ID of the Microsoft Graph subscription."
+        },
+        "resource": {
+          "type": "string",
+          "description": "The Microsoft Graph resource being subscribed to (e.g., 'users')."
+        },
+        "expirationDateTime": {
+          "type": "string",
+          "description": "Date and time when the webhook subscription will expire.",
+          "format": "date-time"
+        },
+        "lastReceivedNotificationDate": {
+          "type": "string",
+          "description": "Date and time of the last notification received from this webhook.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the webhook subscription (e.g., 'ACTIVE', 'EXPIRED', 'FAILED', 'PENDING_RENEWAL')."
+        }
+      },
+      "required": [
+        "id",
+        "subscriptionId",
+        "resource",
+        "expirationDateTime",
+        "status"
+      ]
+    },
+    "MicrosoftSyncAudit": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MicrosoftSyncAudit",
+      "type": "object",
+      "description": "Records administrative actions and significant events related to the Microsoft 365 integration configuration and management.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MicrosoftSyncAudit entry."
+        },
+        "actorUserId": {
+          "type": "string",
+          "description": "Reference to the user who performed the administrative action. (Relationship: User 1:N MicrosoftSyncAudit)"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Name of the user who performed the action."
+        },
+        "action": {
+          "type": "string",
+          "description": "Type of administrative action performed (e.g., 'CONFIGURE_INTEGRATION', 'UPDATE_SETTINGS', 'TRIGGER_MANUAL_SYNC', 'TOGGLE_AUTO_SYNC')."
+        },
+        "settingName": {
+          "type": "string",
+          "description": "Name of the specific setting that was changed, if applicable."
+        },
+        "oldValue": {
+          "type": "string",
+          "description": "Previous value of the setting before the change."
+        },
+        "newValue": {
+          "type": "string",
+          "description": "New value of the setting after the change."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Date and time when the administrative action occurred.",
+          "format": "date-time"
+        },
+        "details": {
+          "type": "string",
+          "description": "Additional details or context about the administrative action."
+        }
+      },
+      "required": [
+        "id",
+        "actorUserId",
+        "action",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection for internal system users. Each document represents a user, potentially synchronized from Microsoft 365. Includes core profile and role information. Access: Users can read their own profile; admins can manage all users.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "Unique identifier for the User."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles/{roleId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": {
+            "$ref": "#/backend/entities/Role"
+          },
+          "description": "Collection defining system roles and their permissions. Access: Read-only for authenticated users (to evaluate their own permissions); write-access for system administrators.",
+          "params": [
+            {
+              "name": "roleId",
+              "description": "Unique identifier for the Role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/equipment/{equipmentId}",
+        "definition": {
+          "entityName": "Equipment",
+          "schema": {
+            "$ref": "#/backend/entities/Equipment"
+          },
+          "description": "Main collection for all equipment in the inventory. Includes denormalized 'currentUserId' for ownership-based security rules (allowing users to access their assigned equipment without needing to 'get' their profile). Access: Varies by role; users can read their assigned equipment, technicians/admins have broader access. ",
+          "params": [
+            {
+              "name": "equipmentId",
+              "description": "Unique identifier for the Equipment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/peripherals/{peripheralId}",
+        "definition": {
+          "entityName": "Peripheral",
+          "schema": {
+            "$ref": "#/backend/entities/Peripheral"
+          },
+          "description": "Collection for peripheral devices. Includes denormalized 'currentUserId' for ownership-based security (allowing users to access their assigned peripherals or those linked to their equipment without needing to 'get' parent data). Access: Varies by role; users can read their assigned peripherals, technicians/admins have broader access.",
+          "params": [
+            {
+              "name": "peripheralId",
+              "description": "Unique identifier for the Peripheral."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/loans/{loanId}",
+        "definition": {
+          "entityName": "Loan",
+          "schema": {
+            "$ref": "#/backend/entities/Loan"
+          },
+          "description": "Records all equipment and peripheral loans. Includes denormalized 'userId' for direct ownership checks, ensuring Authorization Independence for user-specific loan access. Access: Users can manage their own loans; admins can manage all loans.",
+          "params": [
+            {
+              "name": "loanId",
+              "description": "Unique identifier for the Loan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/maintenance/{maintenanceId}",
+        "definition": {
+          "entityName": "Maintenance",
+          "schema": {
+            "$ref": "#/backend/entities/Maintenance"
+          },
+          "description": "Collection for maintenance records. Access: Primarily for administrators and technicians. No user-specific denormalization as direct user access to arbitrary maintenance records is not expected.",
+          "params": [
+            {
+              "name": "maintenanceId",
+              "description": "Unique identifier for the Maintenance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/maintenance/{maintenanceId}/parts/{partId}",
+        "definition": {
+          "entityName": "MaintenancePart",
+          "schema": {
+            "$ref": "#/backend/entities/MaintenancePart"
+          },
+          "description": "Subcollection for parts used in a specific maintenance operation. Authorization Independence is achieved because access is implicitly granted to administrators/technicians who can access the parent maintenance record, without needing to 'get' parent data for authorization.",
+          "params": [
+            {
+              "name": "maintenanceId",
+              "description": "Unique identifier for the parent Maintenance record."
+            },
+            {
+              "name": "partId",
+              "description": "Unique identifier for the MaintenancePart."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/maintenanceCompanies/{companyId}",
+        "definition": {
+          "entityName": "MaintenanceCompany",
+          "schema": {
+            "$ref": "#/backend/entities/MaintenanceCompany"
+          },
+          "description": "Directory of companies providing maintenance services. Access: Primarily for administrators and technicians to manage and reference.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier for the MaintenanceCompany."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/assignmentHistory/{historyId}",
+        "definition": {
+          "entityName": "AssignmentHistory",
+          "schema": {
+            "$ref": "#/backend/entities/AssignmentHistory"
+          },
+          "description": "Records the history of equipment and peripheral assignments. Includes denormalized 'assignedToUserId' and 'assignedById' for direct ownership/actor checks, ensuring Authorization Independence. Access: Administrators/technicians can view all; users can view their own assignment history.",
+          "params": [
+            {
+              "name": "historyId",
+              "description": "Unique identifier for the AssignmentHistory entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/auditLogs/{logId}",
+        "definition": {
+          "entityName": "AuditLog",
+          "schema": {
+            "$ref": "#/backend/entities/AuditLog"
+          },
+          "description": "Immutable log of critical system actions and data changes. Includes 'actorUserId' for traceability. Access: Read-only for system administrators.",
+          "params": [
+            {
+              "name": "logId",
+              "description": "Unique identifier for the AuditLog entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/attachments/{attachmentId}",
+        "definition": {
+          "entityName": "Attachment",
+          "schema": {
+            "$ref": "#/backend/entities/Attachment"
+          },
+          "description": "Stores metadata for files attached to various entities. Includes 'uploadedByUserId' for ownership checks, ensuring Authorization Independence for user-uploaded files. Access: Varies; users can manage their own uploads, admins/technicians have broader access.",
+          "params": [
+            {
+              "name": "attachmentId",
+              "description": "Unique identifier for the Attachment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/equipmentWriteOffs/{writeOffId}",
+        "definition": {
+          "entityName": "EquipmentWriteOff",
+          "schema": {
+            "$ref": "#/backend/entities/EquipmentWriteOff"
+          },
+          "description": "Records the process of writing off equipment. Includes 'approvedByUserId' for auditing. Access: Primarily for system administrators.",
+          "params": [
+            {
+              "name": "writeOffId",
+              "description": "Unique identifier for the EquipmentWriteOff."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/locations/{locationId}",
+        "definition": {
+          "entityName": "Location",
+          "schema": {
+            "$ref": "#/backend/entities/Location"
+          },
+          "description": "Defines physical locations for equipment. Access: Read-only for most authenticated users; write-access for administrators.",
+          "params": [
+            {
+              "name": "locationId",
+              "description": "Unique identifier for the Location."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Categorizes equipment items. Access: Read-only for most authenticated users; write-access for administrators.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "Unique identifier for the Category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/suppliers/{supplierId}",
+        "definition": {
+          "entityName": "Supplier",
+          "schema": {
+            "$ref": "#/backend/entities/Supplier"
+          },
+          "description": "Information about equipment suppliers. Access: Read-only for most authenticated users; write-access for administrators.",
+          "params": [
+            {
+              "name": "supplierId",
+              "description": "Unique identifier for the Supplier."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/microsoftIntegrationSettings/{integrationId}",
+        "definition": {
+          "entityName": "MicrosoftIntegrationSettings",
+          "schema": {
+            "$ref": "#/backend/entities/MicrosoftIntegrationSettings"
+          },
+          "description": "Stores configuration settings for Microsoft 365 user synchronization. Expected to be a single document (e.g., 'default'). Access: Restricted to system administrators only. Includes 'lastUpdatedByUserId' for audit trail within the document.",
+          "params": [
+            {
+              "name": "integrationId",
+              "description": "Unique identifier for the Microsoft 365 integration settings (e.g., 'default')."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/microsoftSyncRuns/{syncRunId}",
+        "definition": {
+          "entityName": "MicrosoftSyncRun",
+          "schema": {
+            "$ref": "#/backend/entities/MicrosoftSyncRun"
+          },
+          "description": "Records details of each Microsoft 365 user synchronization execution. Includes 'triggeredByUserId' for auditing. Access: Restricted to system administrators only.",
+          "params": [
+            {
+              "name": "syncRunId",
+              "description": "Unique identifier for the synchronization run."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/microsoftSyncRuns/{syncRunId}/items/{itemId}",
+        "definition": {
+          "entityName": "MicrosoftSyncRunItem",
+          "schema": {
+            "$ref": "#/backend/entities/MicrosoftSyncRunItem"
+          },
+          "description": "Detailed logs for each individual user processed during a Microsoft 365 synchronization run. Authorization Independence is achieved as access is implicitly granted to administrators who can access the parent 'microsoftSyncRun' record, without needing to 'get' parent data for authorization.",
+          "params": [
+            {
+              "name": "syncRunId",
+              "description": "Unique identifier for the parent synchronization run."
+            },
+            {
+              "name": "itemId",
+              "description": "Unique identifier for the synchronization item log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/microsoftDeltaState/{stateId}",
+        "definition": {
+          "entityName": "MicrosoftDeltaState",
+          "schema": {
+            "$ref": "#/backend/entities/MicrosoftDeltaState"
+          },
+          "description": "Stores the latest Microsoft Graph delta token for incremental synchronizations. Expected to be a single document (e.g., 'current'). Access: Restricted to system administrators only.",
+          "params": [
+            {
+              "name": "stateId",
+              "description": "Unique identifier for the delta state record (e.g., 'current')."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/microsoftWebhookState/{webhookId}",
+        "definition": {
+          "entityName": "MicrosoftWebhookState",
+          "schema": {
+            "$ref": "#/backend/entities/MicrosoftWebhookState"
+          },
+          "description": "Manages the state of Microsoft Graph Change Notifications (webhooks). Expected to be a single document (e.g., 'users'). Access: Restricted to system administrators only.",
+          "params": [
+            {
+              "name": "webhookId",
+              "description": "Unique identifier for the webhook state record (e.g., 'users')."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/microsoftSyncAudit/{auditId}",
+        "definition": {
+          "entityName": "MicrosoftSyncAudit",
+          "schema": {
+            "$ref": "#/backend/entities/MicrosoftSyncAudit"
+          },
+          "description": "Records administrative actions and significant events related to the Microsoft 365 integration configuration and management. Includes 'actorUserId' for traceability. Access: Restricted to system administrators only.",
+          "params": [
+            {
+              "name": "auditId",
+              "description": "Unique identifier for the Microsoft 365 synchronization audit entry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to adhere strictly to the CORE DESIGN PRINCIPLES and DESIGN STRATEGY MANDATES, prioritizing Authorization Independence, Structural Segregation, and DBAC. The structure clearly separates administrative and user-specific data, leveraging Firestore's hierarchical nature while avoiding pitfalls that complicate security rules.\n\n**Authorization Independence (CRITICAL) & Denormalization Strategy:**\n\n1.  **For User Roles:** Roles are stored in the `/roles` collection, and each `User` document in `/users/{userId}` contains a `roleId`. Access to administrative functions (like configuring Microsoft 365 integration, viewing sync logs, or managing all equipment) will be determined by checking the `request.auth.uid` against their associated `roleId` in their `/users/{userId}` document. While this involves a `get()` call to fetch the `user`'s role, it is a lookup for the *actor's* permission, not a hierarchical dependency on the *resource's parent data*. This design is consistent with DBAC requirements where roles are stored in the database and `request.auth.uid` is the sole basis for authorization.\n\n2.  **For Subcollections (e.g., `/microsoftSyncRuns/{syncRunId}/items` and `/maintenance/{maintenanceId}/parts`):** Access to documents within subcollections is inherently tied to the security posture of their parent collection. For example, `microsoftSyncRuns` are admin-only. Therefore, any `microsoftSyncRunItem` document within it is also implicitly admin-controlled. The security rule for `items` will simply verify the requesting user's role (e.g., `if isUserAdmin(request.auth.uid)`), without needing to perform a `get()` operation on the parent `microsoftSyncRun` document to check for an owner or specific permissions. This directly achieves Authorization Independence for subcollections, as their security isn't dynamically derived from parent data fields that could break atomic operations or complicate debugging.\n\n3.  **For User-Owned/Assigned Data (e.g., `/loans`, `/equipment`, `/peripherals`, `/assignmentHistory`, `/attachments`):** Where an entity's access clearly depends on a specific user, the `userId` (e.g., `userId`, `currentUserId`, `assignedToUserId`, `uploadedByUserId`) is denormalized directly into the document. This allows security rules to perform direct checks like `request.auth.uid == resource.data.userId` without `get()` calls, enabling atomic operations and simplifying rules.\n\n**QAPs (Queries as Authorization Policies) & Structural Segregation:**\n\nTo ensure `list` operations are secure and performant, collections are designed with homogeneous security postures, eliminating the need for security rules to act as data filters:\n\n1.  **Administrative Collections:** Collections like `/microsoftIntegrationSettings`, `/microsoftSyncRuns`, `/microsoftDeltaState`, `/microsoftWebhookState`, `/microsoftSyncAudit`, `/auditLogs`, `/equipmentWriteOffs`, `/maintenanceCompanies`, `/categories`, `/locations`, and `/suppliers` are designated for administrative access only. Any authenticated user attempting to list or access these collections would be denied unless their `roleId` grants admin privileges. This segregation ensures that `list` operations on these collections (by authorized admins) are naturally secure and efficient.\n\n2.  **User-Scoped Data:** For collections like `/loans` or user-assigned `/equipment` and `/peripherals`, users can only *list* documents where they are explicitly designated (e.g., `userId`, `currentUserId`, `assignedToUserId`). The client-side queries *must* include a `where('userId', '==', request.auth.uid)` clause (or similar). The security rules then enforce that the `userId` in the document matches `request.auth.uid` for read/list operations. This aligns with QAPs, as the query itself embodies the authorization policy.\n\n3.  **General Entity Collections (e.g., `/users`, `/equipment` (general listing for techs)):** For broader access by authorized personnel (e.g., technicians listing all equipment, or admins listing all users), the rules simply verify the user's role. These collections do not mix public and private data; access is uniformly restricted to appropriate roles. For instance, a 'technician' can list all equipment, but a 'user' might only list equipment assigned to them (as per the user-scoped data rule).\n\nThis robust structure minimizes the complexity of security rules, enhances debuggability, and scales efficiently for both single-document operations and `list` queries, aligning with the stringent requirements for a secure enterprise application."
+  }
+}
