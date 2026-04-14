@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import AuthenticatedLayout from "@/components/layout/authenticated-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,10 +24,7 @@ import {
   Laptop,
   Scan,
   Mail,
-  CheckCircle2,
-  AlertTriangle,
   RotateCcw,
-  ArrowRight,
   Pencil,
   Eraser,
   Check
@@ -146,6 +143,9 @@ function SignaturePad({ onSave, onClear }: { onSave: (dataUrl: string) => void, 
 
 export default function EmprestimosPage() {
   const { toast } = useToast();
+  const [filter, setFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState("");
+  
   const [isTermoOpen, setIsTermoOpen] = useState(false);
   const [isDevolverOpen, setIsDevolverOpen] = useState(false);
   const [sendToPrivateEmail, setSendToPrivateEmail] = useState(false);
@@ -155,6 +155,27 @@ export default function EmprestimosPage() {
   const [signatureTermo, setSignatureTermo] = useState<string | null>(null);
   const [signatureDevolucao, setSignatureDevolucao] = useState<string | null>(null);
   const [isSigned, setIsSigned] = useState(false);
+
+  // Filtragem dos dados baseada no estado de filtro e busca
+  const filteredLoans = useMemo(() => {
+    return MOCK_LOANS.filter(loan => {
+      const matchesFilter = filter === 'all' || loan.status === filter;
+      const matchesSearch = searchTerm === "" || 
+        loan.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        // Nota: No mock real, precisaríamos buscar pelo nome do usuário associado ao ID
+        "João Silva".toLowerCase().includes(searchTerm.toLowerCase());
+      
+      return matchesFilter && matchesSearch;
+    });
+  }, [filter, searchTerm]);
+
+  // Contadores para os cartões
+  const counts = useMemo(() => ({
+    total: MOCK_LOANS.length,
+    active: MOCK_LOANS.filter(l => l.status === 'active').length,
+    returned: MOCK_LOANS.filter(l => l.status === 'returned').length,
+    late: MOCK_LOANS.filter(l => l.status === 'late').length,
+  }), []);
 
   const handleOpenTermo = (loan: any) => {
     setSelectedLoan(loan);
@@ -193,7 +214,7 @@ export default function EmprestimosPage() {
   return (
     <AuthenticatedLayout>
       <div className="flex flex-col gap-6">
-        {/* Header Figura 1 */}
+        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-slate-900">Empréstimos</h1>
@@ -211,63 +232,101 @@ export default function EmprestimosPage() {
           </div>
         </div>
 
-        {/* Indicadores Figura 1 */}
+        {/* Indicadores Clicáveis Conforme Figura Solicitada */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="border-l-4 border-l-blue-500 shadow-sm">
+          <Card 
+            className={cn(
+              "border-l-4 border-l-blue-500 shadow-sm cursor-pointer transition-all hover:scale-[1.02]",
+              filter === 'all' ? "bg-blue-50/30 ring-1 ring-blue-500/20" : ""
+            )}
+            onClick={() => setFilter('all')}
+          >
             <CardContent className="p-4">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total</p>
-              <h3 className="text-2xl font-bold mt-1">1</h3>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">TOTAL</p>
+              <h3 className="text-2xl font-bold mt-1">{counts.total}</h3>
               <p className="text-[10px] text-muted-foreground mt-1">Todos os empréstimos</p>
             </CardContent>
           </Card>
-          <Card className="border-l-4 border-l-green-500 shadow-sm">
+          
+          <Card 
+            className={cn(
+              "border-l-4 border-l-green-500 shadow-sm cursor-pointer transition-all hover:scale-[1.02]",
+              filter === 'active' ? "bg-green-50/30 ring-1 ring-green-500/20" : ""
+            )}
+            onClick={() => setFilter('active')}
+          >
             <CardContent className="p-4">
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wider">Ativos</p>
-              <h3 className="text-2xl font-bold text-green-600 mt-1">1</h3>
+              <p className="text-xs font-semibold text-green-600 uppercase tracking-wider">ATIVOS</p>
+              <h3 className="text-2xl font-bold text-green-600 mt-1">{counts.active}</h3>
               <button className="text-[10px] text-blue-500 hover:underline mt-1">Clique para filtrar</button>
             </CardContent>
           </Card>
-          <Card className="border-l-4 border-l-slate-400 shadow-sm">
+
+          <Card 
+            className={cn(
+              "border-l-4 border-l-slate-400 shadow-sm cursor-pointer transition-all hover:scale-[1.02]",
+              filter === 'returned' ? "bg-slate-50 ring-1 ring-slate-400/20" : ""
+            )}
+            onClick={() => setFilter('returned')}
+          >
             <CardContent className="p-4">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Devolvidos</p>
-              <h3 className="text-2xl font-bold mt-1">0</h3>
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">DEVOLVIDOS</p>
+              <h3 className="text-2xl font-bold mt-1">{counts.returned}</h3>
               <button className="text-[10px] text-blue-500 hover:underline mt-1">Clique para filtrar</button>
             </CardContent>
           </Card>
-          <Card className="border-l-4 border-l-red-500 shadow-sm">
+
+          <Card 
+            className={cn(
+              "border-l-4 border-l-red-500 shadow-sm cursor-pointer transition-all hover:scale-[1.02]",
+              filter === 'late' ? "bg-red-50/30 ring-1 ring-red-500/20" : ""
+            )}
+            onClick={() => setFilter('late')}
+          >
             <CardContent className="p-4">
-              <p className="text-xs font-semibold text-red-600 uppercase tracking-wider">Atrasados</p>
-              <h3 className="text-2xl font-bold text-red-600 mt-1">0</h3>
+              <p className="text-xs font-semibold text-red-600 uppercase tracking-wider">ATRASADOS</p>
+              <h3 className="text-2xl font-bold text-red-600 mt-1">{counts.late}</h3>
               <button className="text-[10px] text-blue-500 hover:underline mt-1">Clique para filtrar</button>
             </CardContent>
           </Card>
         </div>
 
-        {/* Busca e Filtros Figura 1 */}
+        {/* Busca e Filtros */}
         <div className="bg-white border rounded-lg p-3 shadow-sm flex items-center gap-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <Input 
               placeholder="Buscar por patrimônio, usuário, marca..." 
               className="pl-10 h-10 border-slate-200"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <div className="flex items-center gap-2">
-            <Label className="text-xs text-slate-500">Filtrar:</Label>
-            <select className="h-10 border rounded-md px-3 text-sm border-slate-200 bg-white">
-              <option>Todos</option>
-              <option>Ativos</option>
-              <option>Atrasados</option>
+            <Label className="text-xs text-slate-500">Filtrar por Status:</Label>
+            <select 
+              className="h-10 border rounded-md px-3 text-sm border-slate-200 bg-white"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="all">Todos</option>
+              <option value="active">Ativos</option>
+              <option value="returned">Devolvidos</option>
+              <option value="late">Atrasados</option>
             </select>
           </div>
         </div>
 
-        {/* Listagem Figura 2 */}
+        {/* Listagem Mesclada */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-slate-700">
             <Handshake className="h-5 w-5" />
-            <h2 className="text-sm font-semibold">Empréstimos Ativos</h2>
-            <span className="text-xs text-muted-foreground ml-auto">1 empréstimo(s) encontrado(s)</span>
+            <h2 className="text-sm font-semibold">
+              {filter === 'all' ? "Todos os Empréstimos" : `Empréstimos ${filter.charAt(0).toUpperCase() + filter.slice(1)}`}
+            </h2>
+            <span className="text-xs text-muted-foreground ml-auto">
+              {filteredLoans.length} empréstimo(s) encontrado(s)
+            </span>
           </div>
           
           <div className="border rounded-xl bg-card overflow-hidden shadow-sm">
@@ -283,64 +342,81 @@ export default function EmprestimosPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {MOCK_LOANS.map((loan) => (
-                  <TableRow key={loan.id} className="hover:bg-slate-50/50">
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100">
-                          <User className="h-4 w-4 text-blue-600" />
+                {filteredLoans.length > 0 ? (
+                  filteredLoans.map((loan) => (
+                    <TableRow key={loan.id} className="hover:bg-slate-50/50">
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <div className="h-9 w-9 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100">
+                            <User className="h-4 w-4 text-blue-600" />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="font-bold text-slate-900">João Silva</span>
+                            <span className="text-[10px] text-muted-foreground">Matrícula: M1234</span>
+                          </div>
                         </div>
-                        <div className="flex flex-col">
-                          <span className="font-bold text-slate-900">João Silva</span>
-                          <span className="text-[10px] text-muted-foreground">Matrícula: M1234</span>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-2">
+                            <Laptop className="h-3 w-3 text-slate-400" />
+                            <span className="text-xs font-medium">PAT0001 (Dell Latitude 5420)</span>
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            <Badge variant="outline" className="text-[9px] py-0 h-4 bg-slate-50">Mouse LogiTech</Badge>
+                            <Badge variant="outline" className="text-[9px] py-0 h-4 bg-slate-50">Mochila Dell</Badge>
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-col gap-1">
-                        <div className="flex items-center gap-2">
-                          <Laptop className="h-3 w-3 text-slate-400" />
-                          <span className="text-xs font-medium">PAT0001 (Dell Latitude 5420)</span>
+                      </TableCell>
+                      <TableCell className="text-xs font-medium">{loan.loanDate}</TableCell>
+                      <TableCell className="text-xs font-medium text-blue-600">{loan.expectedReturnDate}</TableCell>
+                      <TableCell>
+                        <Badge className={cn(
+                          "text-[10px] px-2 h-5",
+                          loan.status === 'active' ? "bg-blue-600 hover:bg-blue-600" :
+                          loan.status === 'returned' ? "bg-slate-500 hover:bg-slate-500" :
+                          "bg-red-600 hover:bg-red-600"
+                        )}>
+                          {loan.status === 'active' ? "Ativo" : loan.status === 'returned' ? "Devolvido" : "Atrasado"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-8 gap-2 border-slate-200"
+                            onClick={() => handleOpenTermo(loan)}
+                          >
+                            <FileText className="h-3 w-3 text-blue-600" /> Termo
+                          </Button>
+                          {loan.status !== 'returned' && (
+                            <Button 
+                              variant="secondary" 
+                              size="sm" 
+                              className="h-8 bg-slate-900 text-white hover:bg-slate-800"
+                              onClick={() => handleOpenDevolver(loan)}
+                            >
+                              Devolver
+                            </Button>
+                          )}
                         </div>
-                        <div className="flex flex-wrap gap-1">
-                          <Badge variant="outline" className="text-[9px] py-0 h-4 bg-slate-50">Mouse LogiTech</Badge>
-                          <Badge variant="outline" className="text-[9px] py-0 h-4 bg-slate-50">Mochila Dell</Badge>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-xs font-medium">{loan.loanDate}</TableCell>
-                    <TableCell className="text-xs font-medium text-blue-600">{loan.expectedReturnDate}</TableCell>
-                    <TableCell>
-                      <Badge className="bg-blue-600 hover:bg-blue-600 text-[10px] px-2 h-5">Ativo</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="h-8 gap-2 border-slate-200"
-                          onClick={() => handleOpenTermo(loan)}
-                        >
-                          <FileText className="h-3 w-3 text-blue-600" /> Termo
-                        </Button>
-                        <Button 
-                          variant="secondary" 
-                          size="sm" 
-                          className="h-8 bg-slate-900 text-white hover:bg-slate-800"
-                          onClick={() => handleOpenDevolver(loan)}
-                        >
-                          Devolver
-                        </Button>
-                      </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-10 text-muted-foreground italic text-xs">
+                      Nenhum empréstimo encontrado para o filtro selecionado.
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           </div>
         </div>
 
-        {/* Dialog Termo de Responsabilidade (LGPD) */}
+        {/* Dialog Termo de Responsabilidade */}
         <Dialog open={isTermoOpen} onOpenChange={setIsTermoOpen}>
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
@@ -371,7 +447,6 @@ export default function EmprestimosPage() {
                 <li><strong>LGPD:</strong> Os dados armazenados neste dispositivo devem ser tratados conforme as diretrizes de privacidade.</li>
               </ul>
 
-              {/* Área de Assinatura conforme solicitado */}
               <div className="mt-6 pt-4 border-t-2 border-slate-200">
                 {isSigned && signatureTermo ? (
                   <div className="flex flex-col items-center animate-in fade-in zoom-in-95">
