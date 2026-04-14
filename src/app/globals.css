@@ -44,3 +44,12 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes menu-shine {
+  0% { transform: translateX(-150%) skewX(-25deg); }
+  100% { transform: translateX(150%) skewX(-25deg); }
+}
+
+.animate-menu-shine {
+  animation: menu-shine 0.7s ease-in-out;
+}

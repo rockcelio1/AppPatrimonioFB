@@ -8,7 +8,8 @@ import { SidebarNav } from "@/components/navigation/sidebar-nav";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Shield, Clock, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Badge } from "@/components/ui/badge";
+import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter } from "@/components/ui/sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 export default function AuthenticatedLayout({
   children,
@@ -57,54 +58,57 @@ export default function AuthenticatedLayout({
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-background">
-      {/* Sidebar Desktop */}
-      <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r bg-card md:flex">
-        <div className="flex h-16 items-center border-b px-6 justify-between">
-          <div className="flex items-center">
-            <Shield className="h-6 w-6 text-primary mr-2" />
-            <span className="text-xl font-bold tracking-tight text-primary">Patrimônio</span>
-          </div>
-        </div>
-        <ScrollArea className="flex-1 py-4">
-          <SidebarNav />
-        </ScrollArea>
-        <div className="mt-auto p-4 border-t space-y-3">
-          {isTestMode && (
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-2">
-              <div className="flex items-center gap-2 text-amber-700 font-bold text-[10px] uppercase">
-                <Clock className="h-3 w-3" /> Sessão de Teste
+    <TooltipProvider delayDuration={300}>
+      <SidebarProvider>
+        <div className="flex min-h-screen w-full bg-background">
+          <Sidebar collapsible="icon" className="border-r bg-card shadow-sm">
+            <SidebarHeader className="flex h-16 items-center px-4 border-b">
+              <div className="flex items-center overflow-hidden">
+                <Shield className="h-6 w-6 text-primary shrink-0 mr-2" />
+                <span className="text-xl font-bold tracking-tight text-primary whitespace-nowrap group-data-[collapsible=icon]:hidden">
+                  Patrimônio
+                </span>
               </div>
-              <p className="text-[18px] font-mono font-bold text-amber-600 text-center">
-                {formatTime(timeLeft)}
-              </p>
-              <p className="text-[9px] text-amber-500 text-center leading-tight">
-                Os dados serão apagados ao sair.
-              </p>
-            </div>
-          )}
-          <div className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-            Sincronizado com Manus DB
-            <br />
-            v2.4.0-stable
+            </SidebarHeader>
+            <SidebarContent>
+              <ScrollArea className="flex-1 py-4">
+                <SidebarNav />
+              </ScrollArea>
+            </SidebarContent>
+            <SidebarFooter className="p-4 border-t space-y-3">
+              {isTestMode && (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-2 space-y-1 group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+                  <div className="flex items-center gap-2 text-amber-700 font-bold text-[10px] uppercase group-data-[collapsible=icon]:hidden">
+                    <Clock className="h-3 w-3" /> Sessão de Teste
+                  </div>
+                  <p className="text-[14px] font-mono font-bold text-amber-600 text-center group-data-[collapsible=icon]:text-[10px]">
+                    {formatTime(timeLeft)}
+                  </p>
+                </div>
+              )}
+              <div className="rounded-lg bg-muted p-3 text-[10px] text-muted-foreground group-data-[collapsible=icon]:hidden">
+                Sincronizado com Manus DB
+                <br />
+                v2.4.0-stable
+              </div>
+            </SidebarFooter>
+          </Sidebar>
+
+          <div className="flex flex-1 flex-col">
+            <Header />
+            {isTestMode && (
+              <div className="bg-amber-500 text-white text-center py-1 text-[10px] font-bold flex items-center justify-center gap-2">
+                <AlertTriangle className="h-3 w-3" /> MODO TESTE ATIVO: DADOS NÃO SERÃO GRAVADOS.
+              </div>
+            )}
+            <main className="flex-1 p-4 md:p-8">
+              <div className="mx-auto max-w-7xl">
+                {children}
+              </div>
+            </main>
           </div>
         </div>
-      </aside>
-
-      {/* Main Content Area */}
-      <div className="flex flex-1 flex-col md:pl-64">
-        <Header />
-        {isTestMode && (
-          <div className="bg-amber-500 text-white text-center py-1 text-[10px] font-bold flex items-center justify-center gap-2">
-            <AlertTriangle className="h-3 w-3" /> VOCÊ ESTÁ NO MODO DE TESTE. NENHUM DADO SERÁ GRAVADO NO BANCO DE DADOS REAL.
-          </div>
-        )}
-        <main className="flex-1 p-6 md:p-8">
-          <div className="mx-auto max-w-7xl space-y-8">
-            {children}
-          </div>
-        </main>
-      </div>
-    </div>
+      </SidebarProvider>
+    </TooltipProvider>
   );
 }
