@@ -1,9 +1,8 @@
-
 "use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Shield, Loader2 } from "lucide-react";
+import { Shield, Loader2, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,26 +16,31 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  const enterTestMode = () => {
+    setIsLoading(true);
+    sessionStorage.setItem("isTestMode", "true");
+    sessionStorage.setItem("testSessionStart", Date.now().toString());
+    
+    setTimeout(() => {
+      setIsLoading(false);
+      toast({
+        title: "Modo de Teste Ativado",
+        description: "Você entrou como convidado. Os dados são simulados e serão apagados ao sair.",
+      });
+      router.push("/dashboard");
+    }, 800);
+  };
+
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
-    setIsLoading(true);
-
-    // Lógica para usuário de teste
-    if (email === "teste" && password === "teste") {
-      setTimeout(() => {
-        sessionStorage.setItem("isTestMode", "true");
-        sessionStorage.setItem("testSessionStart", Date.now().toString());
-        setIsLoading(false);
-        toast({
-          title: "Modo de Teste Ativado",
-          description: "Você entrou como usuário de teste. Nenhum dado será gravado.",
-        });
-        router.push("/dashboard");
-      }, 1000);
+    
+    if (email.toLowerCase() === "teste" && password.toLowerCase() === "teste") {
+      enterTestMode();
       return;
     }
 
-    // Simulação de login real (Firebase Auth seria chamado aqui)
+    setIsLoading(true);
+    // Simulação de login real
     setTimeout(() => {
       sessionStorage.removeItem("isTestMode");
       setIsLoading(false);
@@ -55,10 +59,10 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">Patrimônio</CardTitle>
           <CardDescription>
-            Insira suas credenciais corporativas ou use <b>teste/teste</b>
+            Acesse o painel de gestão de ativos
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Usuário ou E-mail</Label>
@@ -98,20 +102,29 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
-        </CardContent>
-        <CardFooter className="flex flex-col space-y-4">
-          <div className="relative w-full">
+
+          <div className="relative py-2">
             <div className="absolute inset-0 flex items-center">
               <span className="w-full border-t" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                Suporte de TI
-              </span>
+              <span className="bg-background px-2 text-muted-foreground">Ou experimente agora</span>
             </div>
           </div>
+
+          <Button 
+            variant="outline" 
+            className="w-full border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-700 gap-2" 
+            onClick={enterTestMode}
+            disabled={isLoading}
+          >
+            <FlaskConical className="h-4 w-4" />
+            Entrar como Convidado (Modo Teste)
+          </Button>
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-4">
           <p className="text-center text-xs text-muted-foreground">
-            Patrimônio v2.4.0 - Todos os direitos reservados
+            Patrimônio v2.4.0 - Suporte de TI
           </p>
         </CardFooter>
       </Card>

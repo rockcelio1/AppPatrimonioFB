@@ -86,8 +86,7 @@ export default function NovoEmprestimoPage() {
                           {item.type} | Serial: {item.serial} | Tag: {item.tag}
                         </p>
                       </div>
-                      {item.id === 'e1' && <ChevronUp className="h-4 w-4 text-slate-400" />}
-                      {item.id === 'e3' && <ChevronDown className="h-4 w-4 text-slate-400" />}
+                      {selectedEquipment === item.code && <ChevronUp className="h-4 w-4 text-blue-600" />}
                     </div>
                   ))}
                 </div>
@@ -128,9 +127,9 @@ export default function NovoEmprestimoPage() {
                     >
                       <div className="space-y-0.5">
                         <p className="text-xs font-bold text-slate-900">{user.name}</p>
-                        <p className="text-[10px] text-muted-foreground italic">{user.email} | - | -</p>
+                        <p className="text-[10px] text-muted-foreground italic">{user.email}</p>
                       </div>
-                      {user.id === 'u3' && <ChevronDown className="h-4 w-4 text-slate-400" />}
+                      {selectedUser === user.name && <ChevronDown className="h-4 w-4 text-blue-600" />}
                     </div>
                   ))}
                 </div>

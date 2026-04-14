@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -27,7 +26,6 @@ import {
   MoreHorizontal, 
   Eye, 
   Edit, 
-  History, 
   Trash2,
   QrCode,
   Download,
@@ -44,11 +42,11 @@ export default function EquipamentosPage() {
     const testMode = sessionStorage.getItem("isTestMode") === "true";
     setIsTestMode(testMode);
     
-    // Se estiver em modo de teste, começa com lista vazia para simular isolamento
-    // Caso queira mostrar alguns dados falsos, pode usar o MOCK_EQUIPMENT
+    // Se estiver em modo de teste, mostra dados simulados para demonstração
     if (testMode) {
-      setEquipment([]);
+      setEquipment(MOCK_EQUIPMENT);
     } else {
+      // Aqui viria a chamada real do Firestore
       setEquipment(MOCK_EQUIPMENT);
     }
   }, []);
@@ -81,6 +79,12 @@ export default function EquipamentosPage() {
             </Button>
           </div>
         </div>
+
+        {isTestMode && (
+          <Badge variant="outline" className="w-fit bg-amber-50 text-amber-700 border-amber-200 gap-2 py-1 px-3">
+            <DatabaseZap className="h-3 w-3" /> Modo de Teste Ativo: Visualizando dados simulados
+          </Badge>
+        )}
 
         <div className="flex flex-col md:flex-row gap-4 items-center">
           <div className="relative flex-1 w-full">
@@ -161,17 +165,7 @@ export default function EquipamentosPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={7} className="h-32 text-center text-muted-foreground italic">
-                    {isTestMode ? (
-                      <div className="flex flex-col items-center gap-2">
-                        <DatabaseZap className="h-8 w-8 opacity-20" />
-                        <p>Modo de Teste: Nenhum dado real exibido.</p>
-                        <Button variant="link" asChild className="text-xs">
-                          <Link href="/cadastro-equipamentos">Experimente cadastrar um novo ativo</Link>
-                        </Button>
-                      </div>
-                    ) : (
-                      "Nenhum equipamento encontrado."
-                    )}
+                    Nenhum equipamento encontrado.
                   </TableCell>
                 </TableRow>
               )}
