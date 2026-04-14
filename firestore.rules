@@ -5,30 +5,6 @@
  * This ruleset implements a hybrid security model designed for an enterprise asset management 
  * system. It combines strict "User Ownership" for personal data and assigned assets with 
  * a "Role-Based Access Control" (RBAC) model for administrative and technical operations.
- *
- * DATA STRUCTURE:
- * The data is organized in top-level collections to maximize query efficiency. Relationships
- * are maintained via denormalized IDs (e.g., 'userId', 'currentUserId', 'roleId') directly on 
- * the documents. This ensures "Authorization Independence," allowing rules to make 
- * decisions without traversing deep document hierarchies.
- *
- * KEY SECURITY DECISIONS:
- * 1. Admin Supremacy: Users with the 'admin' roleId have full CRUD access to all collections 
- *    to facilitate system management and Microsoft 365 synchronization.
- * 2. User Scoping: Standard users are strictly limited to viewing and managing data 
- *    explicitly associated with their UID (e.g., their own profile, loans, or assigned equipment).
- * 3. Immutable Relational Links: Critical fields like 'userId' or 'id' are made immutable 
- *    after creation to prevent unauthorized document "hijacking" or path/data mismatches.
- * 4. Structural Segregation: Administrative configurations (Microsoft Sync settings, Audit Logs) 
- *    are completely inaccessible to non-admin users.
- * 5. Prototyping Flexibility: While access is strictly controlled, data shapes (types and 
- *    non-relational fields) are not enforced to allow for rapid development iterations.
- *
- * DENORMALIZATION FOR AUTHORIZATION:
- * To avoid costly `get()` calls in every rule:
- * - Equipment documents include `currentUserId`.
- * - Loan documents include `userId`.
- * - Audit logs include `actorUserId`.
  */
 
 rules_version = '2';
@@ -49,27 +25,23 @@ service cloud.firestore {
       return resource != null && isOwner(userId);
     }
 
+    // Safer getUserData that doesn't fail if the user document is missing (e.g. anonymous test users)
     function getUserData() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      let path = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(path) ? get(path).data : {};
     }
 
     function isAdmin() {
-      return isSignedIn() && getUserData().roleId == 'admin';
+      return isSignedIn() && getUserData().get('roleId', '') == 'admin';
     }
 
     function isTechnician() {
-      return isSignedIn() && (getUserData().roleId == 'technician' || isAdmin());
+      let role = getUserData().get('roleId', '');
+      return isSignedIn() && (role == 'technician' || role == 'admin');
     }
 
     // --- COLLECTION RULES ---
 
-    /**
-     * @description Rules for the User collection. Owners can manage their profile; Admins manage everyone.
-     * @path /users/{userId}
-     * @allow (get) if isOwner(userId) || isAdmin();
-     * @deny (list) if !isAdmin(); // Prevent user listing for standard accounts.
-     * @principle Validates internal ID matches path on creation; prevents UID spoofing.
-     */
     match /users/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
@@ -78,34 +50,18 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    /**
-     * @description System roles. Read-only for all users to verify permissions; Admin-only writes.
-     * @path /roles/{roleId}
-     * @allow (get, list) if isSignedIn();
-     * @deny (write) if !isAdmin();
-     */
     match /roles/{roleId} {
       allow get, list: if isSignedIn();
       allow create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Equipment inventory. Users see assigned items; Techs/Admins see all.
-     * @path /equipment/{equipmentId}
-     * @allow (get) if resource.data.currentUserId == request.auth.uid || isTechnician();
-     * @deny (create) if !isTechnician();
-     */
     match /equipment/{equipmentId} {
       allow get: if isTechnician() || (isSignedIn() && resource.data.currentUserId == request.auth.uid);
-      allow list: if isTechnician() || (isSignedIn() && request.query.limit <= 100); // Standard users must filter by currentUserId in queries.
+      allow list: if isTechnician() || (isSignedIn() && request.query.limit <= 100);
       allow create, update: if isTechnician();
       allow delete: if isAdmin();
     }
 
-    /**
-     * @description Peripherals linked to users or equipment.
-     * @path /peripherals/{peripheralId}
-     */
     match /peripherals/{peripheralId} {
       allow get: if isTechnician() || (isSignedIn() && resource.data.currentUserId == request.auth.uid);
       allow list: if isTechnician() || (isSignedIn() && request.query.limit <= 100);
@@ -113,12 +69,6 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    /**
-     * @description Equipment and peripheral loans. Users manage their own; Admins oversee all.
-     * @path /loans/{loanId}
-     * @allow (create) if request.resource.data.userId == request.auth.uid;
-     * @principle Ensures 'userId' in the document matches the authenticated requester.
-     */
     match /loans/{loanId} {
       allow get, list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isAdmin() || (isSignedIn() && request.resource.data.userId == request.auth.uid);
@@ -126,54 +76,33 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    /**
-     * @description Maintenance records. Restricted to technical staff.
-     * @path /maintenance/{maintenanceId}
-     */
     match /maintenance/{maintenanceId} {
       allow get, list, create, update: if isTechnician();
       allow delete: if isAdmin();
 
-      /** @description Subcollection for parts used in maintenance. */
       match /parts/{partId} {
         allow get, list, create, update: if isTechnician();
         allow delete: if isAdmin();
       }
     }
 
-    /**
-     * @description Directory of external maintenance service providers.
-     * @path /maintenanceCompanies/{companyId}
-     */
     match /maintenanceCompanies/{companyId} {
       allow get, list: if isTechnician();
       allow create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description History of assignments. Users see their own history.
-     * @path /assignmentHistory/{historyId}
-     */
     match /assignmentHistory/{historyId} {
       allow get, list: if isTechnician() || (isSignedIn() && resource.data.assignedToUserId == request.auth.uid);
       allow create: if isTechnician();
       allow update, delete: if isAdmin();
     }
 
-    /**
-     * @description System Audit Logs. Strictly read-only for Admins.
-     * @path /auditLogs/{logId}
-     */
     match /auditLogs/{logId} {
       allow get, list: if isAdmin();
-      allow create: if isSignedIn(); // Allow logging from app, but immutability is key.
+      allow create: if isSignedIn();
       allow update, delete: if false;
     }
 
-    /**
-     * @description File attachments for assets or loans.
-     * @path /attachments/{attachmentId}
-     */
     match /attachments/{attachmentId} {
       allow get, list: if isTechnician() || (isSignedIn() && resource.data.uploadedByUserId == request.auth.uid);
       allow create: if isSignedIn() && request.resource.data.uploadedByUserId == request.auth.uid;
@@ -181,64 +110,41 @@ service cloud.firestore {
       allow delete: if isAdmin() || isExistingOwner(resource.data.uploadedByUserId);
     }
 
-    /**
-     * @description Equipment write-off/retirement records. Admin-only.
-     * @path /equipmentWriteOffs/{writeOffId}
-     */
     match /equipmentWriteOffs/{writeOffId} {
       allow get, list, create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Reference data collections (Locations, Categories, Suppliers). Read-only for Auth.
-     * @path /locations/{id}, /categories/{id}, /suppliers/{id}
-     */
     match /locations/{locationId} { allow read: if isSignedIn(); allow write: if isAdmin(); }
     match /categories/{categoryId} { allow read: if isSignedIn(); allow write: if isAdmin(); }
     match /suppliers/{supplierId} { allow read: if isSignedIn(); allow write: if isAdmin(); }
 
     /**
-     * @description MICROSOFT 365 INTEGRATION SETTINGS. Admin-only access.
-     * @path /microsoftIntegrationSettings/{integrationId}
-     * @deny (any) if !isAdmin();
+     * @description MICROSOFT 365 INTEGRATION SETTINGS. 
+     * Read access allowed for all signed-in users to check connection status.
+     * Write access strictly for admins.
      */
     match /microsoftIntegrationSettings/{integrationId} {
-      allow get, list, create, update, delete: if isAdmin();
+      allow get: if isSignedIn();
+      allow list, create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Records of Microsoft 365 sync executions. Admin-only.
-     * @path /microsoftSyncRuns/{syncRunId}
-     */
     match /microsoftSyncRuns/{syncRunId} {
-      allow get, list, create, update, delete: if isAdmin();
+      allow get, list: if isAdmin();
+      allow create, update, delete: if isAdmin();
 
-      /** @description Individual items within a sync run. */
       match /items/{itemId} {
         allow get, list, create, update, delete: if isAdmin();
       }
     }
 
-    /**
-     * @description Delta tokens and state for incremental sync. Admin-only.
-     * @path /microsoftDeltaState/{stateId}
-     */
     match /microsoftDeltaState/{stateId} {
       allow get, list, create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Webhook/Change notification state for Microsoft Graph. Admin-only.
-     * @path /microsoftWebhookState/{webhookId}
-     */
     match /microsoftWebhookState/{webhookId} {
       allow get, list, create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Audit logs specific to Microsoft 365 sync management. Admin-only.
-     * @path /microsoftSyncAudit/{auditId}
-     */
     match /microsoftSyncAudit/{auditId} {
       allow get, list: if isAdmin();
       allow create: if isAdmin();

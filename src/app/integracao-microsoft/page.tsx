@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -46,7 +45,7 @@ import { getFirestore, errorEmitter, FirestorePermissionError } from "@/firebase
 
 export default function IntegracaoMicrosoftPage() {
   const { toast } = useToast();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const [isConnecting, setIsConnecting] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncProgress, setSyncProgress] = useState(0);
@@ -59,18 +58,18 @@ export default function IntegracaoMicrosoftPage() {
     setIsTestMode(sessionStorage.getItem("isTestMode") === "true");
   }, []);
 
-  // Gating de segurança: só tenta buscar dados reais se não for modo teste e tiver usuário autenticado
+  // Gating de segurança: só busca dados reais se não for modo teste e tiver usuário autenticado e carregado
   const settingsRef = useMemoFirebase(() => {
-    if (isTestMode || !user) return null;
+    if (isTestMode || isUserLoading || !user) return null;
     return doc(getFirestore(), 'microsoftIntegrationSettings', 'default');
-  }, [isTestMode, user]);
+  }, [isTestMode, user, isUserLoading]);
   
   const { data: realSettings, isLoading: isLoadingSettings } = useDoc<MicrosoftSyncSettings>(settingsRef);
 
   const historyQuery = useMemoFirebase(() => {
-    if (isTestMode || !user) return null;
+    if (isTestMode || isUserLoading || !user) return null;
     return query(collection(getFirestore(), 'microsoftSyncRuns'), orderBy('startDate', 'desc'), limit(10));
-  }, [isTestMode, user]);
+  }, [isTestMode, user, isUserLoading]);
   
   const { data: realHistory, isLoading: isLoadingHistory } = useCollection<MicrosoftSyncRun>(historyQuery);
 
@@ -193,11 +192,19 @@ export default function IntegracaoMicrosoftPage() {
           )}
         </div>
 
-        {isLoadingSettings && !isTestMode ? (
+        {isUserLoading && (
           <div className="flex items-center justify-center h-64">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
-        ) : !settings?.isActive && !isTestMode ? (
+        )}
+
+        {!isUserLoading && isLoadingSettings && !isTestMode && (
+          <div className="flex items-center justify-center h-64">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        )}
+
+        {!isUserLoading && !settings?.isActive && !isTestMode && !isLoadingSettings && (
           <Card className="border-dashed border-2 bg-muted/20">
             <CardContent className="flex flex-col items-center justify-center py-16 text-center space-y-6">
               <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
@@ -215,7 +222,9 @@ export default function IntegracaoMicrosoftPage() {
               </Button>
             </CardContent>
           </Card>
-        ) : (
+        )}
+
+        {!isUserLoading && (settings?.isActive || isTestMode) && (
           <Tabs defaultValue="status" className="w-full">
             <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 h-auto p-1">
               <TabsTrigger value="status" className="gap-2"><Activity className="h-4 w-4" /> Painel</TabsTrigger>
