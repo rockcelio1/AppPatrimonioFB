@@ -45,11 +45,8 @@ const intelligentImportFieldMappingPrompt = ai.definePrompt({
   input: { schema: IntelligentImportFieldMappingInputSchema },
   output: { schema: IntelligentImportFieldMappingOutputSchema },
   prompt: `You are an expert data mapper. Given a list of internal system data fields and a list of column/node names from an imported file, your task is to suggest the most appropriate mapping.
-Be intelligent and consider synonyms, abbreviations, and common data naming conventions to find the best match for each system field from the provided file column names.
 
-For example, if a system field is 'patrimonyNumber', a good match from file columns could be 'patrimony', 'tombo', or 'asset_id'. If a system field is 'brand', 'fabricante' or 'manufacturer' would be good matches.
-
-If no suitable match is found for a system field in the provided file column names, use 'null'.
+Be intelligent and consider synonyms, abbreviations, and common data naming conventions (e.g., 'patrimony' -> 'patrimonyNumber', 'n_serie' -> 'serialNumber').
 
 System Data Fields:
 {{#each systemFieldNames}}
@@ -61,7 +58,18 @@ File Column/Node Names:
 - {{this}}
 {{/each}}
 
-Output the mapping as a JSON object where keys are the system field names and values are the suggested file column names (or null if no match). Make sure the output is a valid JSON object matching the defined schema.
+Output your response as a JSON object with a single key "suggestedMappings". 
+The value of "suggestedMappings" must be an object where:
+- Keys are the System Data Fields.
+- Values are the most appropriate File Column/Node Names (or null if no match is found).
+
+Example output format:
+{
+  "suggestedMappings": {
+    "field1": "columnA",
+    "field2": null
+  }
+}
 `,
 });
 
@@ -73,7 +81,7 @@ const intelligentImportFieldMappingFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await intelligentImportFieldMappingPrompt(input);
-    if (!output) {
+    if (!output || !output.suggestedMappings) {
       throw new Error('Failed to generate suggested mappings from AI.');
     }
     return output;
