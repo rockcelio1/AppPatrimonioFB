@@ -86,6 +86,36 @@ export const MOCK_LOANS: Loan[] = [
   }
 ];
 
+export const MOCK_MAINTENANCE: Maintenance[] = [
+  {
+    id: 'm1',
+    equipmentId: 'e3',
+    problemDescription: 'Tela piscando e listras horizontais após 1 hora de uso.',
+    companyName: 'TechAssist LTDA',
+    entryDate: '2024-05-15',
+    expectedExitDate: '2024-05-22',
+    status: 'in_progress',
+    laborCost: 150.00,
+    partsCost: 320.00,
+    totalCost: 470.00,
+    createdAt: '2024-05-15T10:00:00Z',
+  },
+  {
+    id: 'm2',
+    equipmentId: 'e1',
+    problemDescription: 'Substituição de bateria inchada.',
+    companyName: 'Dell Oficial',
+    entryDate: '2024-04-10',
+    actualExitDate: '2024-04-15',
+    status: 'completed',
+    laborCost: 0.00,
+    partsCost: 0.00,
+    totalCost: 0.00,
+    notes: 'Coberto pela garantia extendida.',
+    createdAt: '2024-04-10T09:30:00Z',
+  }
+];
+
 export const MOCK_AUDIT: AuditLog[] = [
   {
     id: 'a1',
