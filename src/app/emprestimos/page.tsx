@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
@@ -44,7 +43,6 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 
-// Componente de Assinatura Digital Simples
 function SignaturePad({ onSave, onClear }: { onSave: (dataUrl: string) => void, onClear: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
@@ -143,6 +141,7 @@ function SignaturePad({ onSave, onClear }: { onSave: (dataUrl: string) => void, 
 
 export default function EmprestimosPage() {
   const { toast } = useToast();
+  const [mounted, setMounted] = useState(false);
   const [filter, setFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState("");
   
@@ -156,20 +155,21 @@ export default function EmprestimosPage() {
   const [signatureDevolucao, setSignatureDevolucao] = useState<string | null>(null);
   const [isSigned, setIsSigned] = useState(false);
 
-  // Filtragem dos dados baseada no estado de filtro e busca
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const filteredLoans = useMemo(() => {
     return MOCK_LOANS.filter(loan => {
       const matchesFilter = filter === 'all' || loan.status === filter;
       const matchesSearch = searchTerm === "" || 
         loan.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        // Nota: No mock real, precisaríamos buscar pelo nome do usuário associado ao ID
         "João Silva".toLowerCase().includes(searchTerm.toLowerCase());
       
       return matchesFilter && matchesSearch;
     });
   }, [filter, searchTerm]);
 
-  // Contadores para os cartões
   const counts = useMemo(() => ({
     total: MOCK_LOANS.length,
     active: MOCK_LOANS.filter(l => l.status === 'active').length,
@@ -214,7 +214,6 @@ export default function EmprestimosPage() {
   return (
     <AuthenticatedLayout>
       <div className="flex flex-col gap-6">
-        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-slate-900">Empréstimos</h1>
@@ -232,7 +231,6 @@ export default function EmprestimosPage() {
           </div>
         </div>
 
-        {/* Indicadores Clicáveis Conforme Figura Solicitada */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card 
             className={cn(
@@ -291,7 +289,6 @@ export default function EmprestimosPage() {
           </Card>
         </div>
 
-        {/* Busca e Filtros */}
         <div className="bg-white border rounded-lg p-3 shadow-sm flex items-center gap-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -317,7 +314,6 @@ export default function EmprestimosPage() {
           </div>
         </div>
 
-        {/* Listagem Mesclada */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-slate-700">
             <Handshake className="h-5 w-5" />
@@ -416,7 +412,6 @@ export default function EmprestimosPage() {
           </div>
         </div>
 
-        {/* Dialog Termo de Responsabilidade */}
         <Dialog open={isTermoOpen} onOpenChange={setIsTermoOpen}>
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
@@ -452,7 +447,9 @@ export default function EmprestimosPage() {
                   <div className="flex flex-col items-center animate-in fade-in zoom-in-95">
                     <img src={signatureTermo} alt="Assinatura" className="h-20 border-b border-slate-900" />
                     <p className="text-[10px] font-bold mt-1">ASSINADO DIGITALMENTE</p>
-                    <p className="text-[9px] text-muted-foreground italic">Em {new Date().toLocaleString('pt-BR')}</p>
+                    <p className="text-[9px] text-muted-foreground italic">
+                      Em {mounted ? new Date().toLocaleString('pt-BR') : "--/--/----"}
+                    </p>
                   </div>
                 ) : (
                   <SignaturePad 
@@ -477,7 +474,6 @@ export default function EmprestimosPage() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog Devolução */}
         <Dialog open={isDevolverOpen} onOpenChange={setIsDevolverOpen}>
           <DialogContent className="max-w-md">
             <DialogHeader>

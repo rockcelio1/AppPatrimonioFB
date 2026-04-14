@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -39,7 +38,6 @@ export default function NovoEmprestimoPage() {
   return (
     <AuthenticatedLayout>
       <div className="max-w-4xl mx-auto space-y-6 pb-20">
-        {/* Header */}
         <div className="flex flex-col gap-1">
           <Link 
             href="/emprestimos" 
@@ -54,7 +52,6 @@ export default function NovoEmprestimoPage() {
           <p className="text-xs text-muted-foreground">Registrar a entrega do equipamento para um usuário</p>
         </div>
 
-        {/* 1. Selecione o Equipamento */}
         <Card className="shadow-sm border-slate-200">
           <CardHeader className="py-4 bg-slate-50/50 border-b">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
@@ -100,7 +97,6 @@ export default function NovoEmprestimoPage() {
           </CardContent>
         </Card>
 
-        {/* 2. Selecione o Usuário */}
         <Card className="shadow-sm border-slate-200">
           <CardHeader className="py-4 bg-slate-50/50 border-b">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
@@ -143,7 +139,6 @@ export default function NovoEmprestimoPage() {
           </CardContent>
         </Card>
 
-        {/* 3. Detalhes do Empréstimo */}
         <Card className="shadow-sm border-slate-200">
           <CardHeader className="py-4 bg-slate-50/50 border-b">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
@@ -172,7 +167,6 @@ export default function NovoEmprestimoPage() {
           </CardContent>
         </Card>
 
-        {/* 4. Confirmar Empréstimo */}
         <Card className="shadow-sm border-emerald-100 bg-emerald-50/10">
           <CardHeader className="py-4 bg-emerald-50/40 border-b border-emerald-100">
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-emerald-900">
@@ -208,7 +202,6 @@ export default function NovoEmprestimoPage() {
           </CardContent>
         </Card>
       </div>
-    </div >
     </AuthenticatedLayout>
   );
 }

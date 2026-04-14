@@ -1,0 +1,44 @@
+"use client";
+
+import AuthenticatedLayout from "@/components/layout/authenticated-layout";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { UserX, Search, ShieldCheck } from "lucide-react";
+
+export default function DemissaoPage() {
+  return (
+    <AuthenticatedLayout>
+      <div className="flex flex-col gap-6 max-w-4xl mx-auto">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+            <UserX className="h-8 w-8 text-destructive" />
+            Checklist de Desligamento
+          </h1>
+          <p className="text-muted-foreground">Garanta a devolução de todos os ativos no desligamento do colaborador.</p>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Identificar Colaborador</CardTitle>
+            <CardDescription>Busque pelo nome ou matrícula para listar os ativos pendentes.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input placeholder="Nome do colaborador ou matrícula..." className="pl-10" />
+            </div>
+            <Button className="w-full gap-2">
+              <Search className="h-4 w-4" /> Verificar Pendências
+            </Button>
+          </CardContent>
+        </Card>
+
+        <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-xl bg-muted/20">
+          <ShieldCheck className="h-12 w-12 text-muted-foreground/30 mb-4" />
+          <p className="text-sm text-muted-foreground italic">Selecione um colaborador para iniciar o checklist de devolução.</p>
+        </div>
+      </div>
+    </AuthenticatedLayout>
+  );
+}
