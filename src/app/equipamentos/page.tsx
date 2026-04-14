@@ -35,20 +35,29 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCollection } from "@/firebase/hooks";
-import { useMemoFirebase } from "@/firebase/provider";
+import { useMemoFirebase, useUser } from "@/firebase/provider";
 import { collection, query, limit } from "firebase/firestore";
 import { getFirestore } from "@/firebase";
 import { Equipment } from "@/types";
+import { MOCK_EQUIPMENT } from "@/services/mock-data";
 
 export default function EquipamentosPage() {
+  const { user } = useUser();
   const [isTestMode, setIsTestMode] = useState(false);
 
   useEffect(() => {
     setIsTestMode(sessionStorage.getItem("isTestMode") === "true");
   }, []);
 
-  const equipmentQuery = useMemoFirebase(() => query(collection(getFirestore(), 'equipment'), limit(100)), []);
-  const { data: equipment, isLoading } = useCollection<Equipment>(equipmentQuery);
+  // Gating: só cria a query real se não estiver em modo teste
+  const equipmentQuery = useMemoFirebase(() => {
+    if (isTestMode || !user) return null;
+    return query(collection(getFirestore(), 'equipment'), limit(100));
+  }, [isTestMode, user]);
+  
+  const { data: realEquipment, isLoading } = useCollection<Equipment>(equipmentQuery);
+
+  const equipment = isTestMode ? MOCK_EQUIPMENT : realEquipment;
 
   const statusMap = {
     available: { label: "Disponível", color: "bg-green-100 text-green-700 border-green-200" },
@@ -79,7 +88,7 @@ export default function EquipamentosPage() {
 
         {isTestMode && (
           <Badge variant="outline" className="w-fit bg-amber-50 text-amber-700 border-amber-200 gap-2 py-1 px-3">
-            <DatabaseZap className="h-3 w-3" /> Modo de Teste Ativo: Visualizando dados locais
+            <DatabaseZap className="h-3 w-3" /> Modo de Teste Ativo: Visualizando dados simulados
           </Badge>
         )}
 
@@ -95,7 +104,7 @@ export default function EquipamentosPage() {
         </div>
 
         <div className="border rounded-xl bg-card overflow-hidden">
-          {isLoading ? (
+          {isLoading && !isTestMode ? (
             <div className="flex items-center justify-center h-32">
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </div>

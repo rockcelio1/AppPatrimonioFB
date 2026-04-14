@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -8,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { getAuth } from "@/firebase";
+import { initiateAnonymousSignIn, initiateEmailSignIn } from "@/firebase/non-blocking-login";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -18,17 +21,26 @@ export default function LoginPage() {
 
   const enterTestMode = () => {
     setIsLoading(true);
-    sessionStorage.setItem("isTestMode", "true");
-    sessionStorage.setItem("testSessionStart", Date.now().toString());
-    
-    setTimeout(() => {
+    // Realiza login anônimo para evitar erros de "auth: null" nas regras de segurança
+    try {
+      const auth = getAuth();
+      initiateAnonymousSignIn(auth);
+      
+      sessionStorage.setItem("isTestMode", "true");
+      sessionStorage.setItem("testSessionStart", Date.now().toString());
+      
+      setTimeout(() => {
+        setIsLoading(false);
+        toast({
+          title: "Modo de Teste Ativado",
+          description: "Você entrou como convidado. Os dados são simulados.",
+        });
+        router.push("/dashboard");
+      }, 1000);
+    } catch (error) {
+      console.error("Erro ao iniciar modo teste:", error);
       setIsLoading(false);
-      toast({
-        title: "Modo de Teste Ativado",
-        description: "Você entrou como convidado. Os dados são simulados e serão apagados ao sair.",
-      });
-      router.push("/dashboard");
-    }, 800);
+    }
   };
 
   async function onSubmit(event: React.FormEvent) {
@@ -40,12 +52,25 @@ export default function LoginPage() {
     }
 
     setIsLoading(true);
-    // Simulação de login real
-    setTimeout(() => {
+    try {
+      const auth = getAuth();
+      initiateEmailSignIn(auth, email, password);
       sessionStorage.removeItem("isTestMode");
+      
+      // O redirecionamento é tratado pelo listener de auth no FirebaseProvider
+      // mas forçamos para garantir fluidez na UX
+      setTimeout(() => {
+        setIsLoading(false);
+        router.push("/dashboard");
+      }, 1500);
+    } catch (error) {
       setIsLoading(false);
-      router.push("/dashboard");
-    }, 1000);
+      toast({
+        variant: "destructive",
+        title: "Erro de Autenticação",
+        description: "Verifique suas credenciais e tente novamente.",
+      });
+    }
   }
 
   return (

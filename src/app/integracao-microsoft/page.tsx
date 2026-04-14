@@ -40,43 +40,89 @@ import { MicrosoftSyncSettings, MicrosoftSyncRun } from "@/types/microsoft";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useDoc, useCollection } from "@/firebase/hooks";
-import { useMemoFirebase } from "@/firebase/provider";
+import { useMemoFirebase, useUser } from "@/firebase/provider";
 import { doc, collection, query, orderBy, limit } from "firebase/firestore";
 import { getFirestore, errorEmitter, FirestorePermissionError } from "@/firebase";
 
 export default function IntegracaoMicrosoftPage() {
   const { toast } = useToast();
+  const { user } = useUser();
   const [isConnecting, setIsConnecting] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncProgress, setSyncProgress] = useState(0);
   const [syncStep, setSyncStep] = useState("");
   const [mounted, setMounted] = useState(false);
-
-  // Hooks de tempo real com tratamento de erro integrado
-  const settingsRef = useMemoFirebase(() => doc(getFirestore(), 'microsoftIntegrationSettings', 'default'), []);
-  const { data: settings, isLoading: isLoadingSettings } = useDoc<MicrosoftSyncSettings>(settingsRef);
-
-  const historyQuery = useMemoFirebase(() => 
-    query(collection(getFirestore(), 'microsoftSyncRuns'), orderBy('startDate', 'desc'), limit(10)), 
-  []);
-  const { data: history, isLoading: isLoadingHistory } = useCollection<MicrosoftSyncRun>(historyQuery);
+  const [isTestMode, setIsTestMode] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    setIsTestMode(sessionStorage.getItem("isTestMode") === "true");
   }, []);
 
+  // Gating de segurança: só tenta buscar dados reais se não for modo teste e tiver usuário autenticado
+  const settingsRef = useMemoFirebase(() => {
+    if (isTestMode || !user) return null;
+    return doc(getFirestore(), 'microsoftIntegrationSettings', 'default');
+  }, [isTestMode, user]);
+  
+  const { data: realSettings, isLoading: isLoadingSettings } = useDoc<MicrosoftSyncSettings>(settingsRef);
+
+  const historyQuery = useMemoFirebase(() => {
+    if (isTestMode || !user) return null;
+    return query(collection(getFirestore(), 'microsoftSyncRuns'), orderBy('startDate', 'desc'), limit(10));
+  }, [isTestMode, user]);
+  
+  const { data: realHistory, isLoading: isLoadingHistory } = useCollection<MicrosoftSyncRun>(historyQuery);
+
+  // Dados simulados para o modo de teste
+  const mockSettings: MicrosoftSyncSettings = {
+    id: 'default',
+    tenantId: 'simulated-tenant-id',
+    tenantName: 'Organização de Simulação S.A.',
+    isActive: true,
+    autoSyncEnabled: true,
+    primaryMatchKey: 'email',
+    syncFilters: { activeOnly: true, domains: ['teste.com'], departments: [] }
+  };
+
+  const mockHistory: MicrosoftSyncRun[] = [
+    {
+      id: 'run_1',
+      syncType: 'DELTA',
+      startDate: new Date().toISOString(),
+      status: 'SUCCESS',
+      usersCreatedCount: 2,
+      usersUpdatedCount: 15,
+      usersDisabledCount: 0,
+      usersIgnoredCount: 5,
+      usersWithErrorCount: 0,
+      triggeredByUserId: 'admin-sim'
+    }
+  ];
+
+  const settings = isTestMode ? mockSettings : realSettings;
+  const history = isTestMode ? mockHistory : realHistory;
+
   const handleConnect = async () => {
+    if (isTestMode) {
+      setIsConnecting(true);
+      setSyncStep("Simulando conexão Microsoft...");
+      await new Promise(r => setTimeout(r, 1500));
+      setIsConnecting(false);
+      toast({ title: "Modo Teste", description: "Conexão simulada com sucesso." });
+      return;
+    }
+
     setIsConnecting(true);
     setSyncStep("Abrindo login Microsoft...");
     
     try {
-      // Simulação do fluxo PKCE
       await new Promise(r => setTimeout(r, 1000));
       setSyncStep("Autenticando administrador...");
       await new Promise(r => setTimeout(r, 1000));
       setSyncStep("Identificando Tenant...");
       
-      await connectMicrosoftTenant("admin-current");
+      await connectMicrosoftTenant(user?.uid || "admin-current");
       toast({ title: "Microsoft 365 Conectado", description: "Organização identificada com sucesso." });
     } catch (err: any) {
       if (err.message?.includes('permission') || err.code === 'permission-denied') {
@@ -109,7 +155,10 @@ export default function IntegracaoMicrosoftPage() {
         await new Promise(r => setTimeout(r, 500));
       }
 
-      await executeSync(type, "admin-current");
+      if (!isTestMode) {
+        await executeSync(type, user?.uid || "admin-current");
+      }
+      
       toast({ title: "Sincronização concluída", description: "Os usuários foram atualizados." });
     } catch (err: any) {
       if (err.message?.includes('permission') || err.code === 'permission-denied') {
@@ -144,11 +193,11 @@ export default function IntegracaoMicrosoftPage() {
           )}
         </div>
 
-        {isLoadingSettings ? (
+        {isLoadingSettings && !isTestMode ? (
           <div className="flex items-center justify-center h-64">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
-        ) : !settings?.isActive ? (
+        ) : !settings?.isActive && !isTestMode ? (
           <Card className="border-dashed border-2 bg-muted/20">
             <CardContent className="flex flex-col items-center justify-center py-16 text-center space-y-6">
               <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
@@ -187,7 +236,7 @@ export default function IntegracaoMicrosoftPage() {
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1">
                           <Label className="text-[10px] text-muted-foreground uppercase font-bold">Empresa</Label>
-                          <p className="font-semibold">{settings.tenantName}</p>
+                          <p className="font-semibold">{settings?.tenantName}</p>
                         </div>
                         <div className="space-y-1">
                           <Label className="text-[10px] text-muted-foreground uppercase font-bold">Status</Label>
@@ -255,7 +304,7 @@ export default function IntegracaoMicrosoftPage() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {history?.map((run) => (
+                          {history && history.length > 0 ? history.map((run) => (
                             <TableRow key={run.id}>
                               <TableCell className="text-xs font-mono">
                                 {format(new Date(run.startDate), "dd/MM HH:mm", { locale: ptBR })}
@@ -272,7 +321,13 @@ export default function IntegracaoMicrosoftPage() {
                                 <Button variant="ghost" size="icon" className="h-8 w-8"><ExternalLink className="h-3 w-3" /></Button>
                               </TableCell>
                             </TableRow>
-                          ))}
+                          )) : (
+                            <TableRow>
+                              <TableCell colSpan={6} className="text-center py-10 text-muted-foreground italic text-xs">
+                                Nenhum log de sincronização encontrado.
+                              </TableCell>
+                            </TableRow>
+                          )}
                         </TableBody>
                       </Table>
                     </div>
