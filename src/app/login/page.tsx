@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -33,7 +32,7 @@ export default function LoginPage() {
               <Shield className="h-10 w-10 text-primary" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">Nexus Patrimônio</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">Patrimônio</CardTitle>
           <CardDescription>
             Insira suas credenciais corporativas para acessar o sistema
           </CardDescription>
@@ -88,7 +87,7 @@ export default function LoginPage() {
             </div>
           </div>
           <p className="text-center text-xs text-muted-foreground">
-            Nexus Patrimônio v2.4.0 - Todos os direitos reservados
+            Patrimônio v2.4.0 - Todos os direitos reservados
           </p>
         </CardFooter>
       </Card>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -16,8 +15,8 @@ import {
   UserX,
   ScanQrCode,
   Upload,
-  History,
-  ShieldCheck
+  ShieldCheck,
+  Settings
 } from "lucide-react";
 
 const menuItems = [
@@ -33,6 +32,7 @@ const menuItems = [
   { label: "Conferência", href: "/conferencia", icon: ScanQrCode },
   { label: "Importar Dados", href: "/importar-dados", icon: Upload },
   { label: "Auditoria", href: "/auditoria", icon: ShieldCheck },
+  { label: "Configurações", href: "/configuracoes", icon: Settings },
 ];
 
 export function SidebarNav() {

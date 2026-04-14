@@ -50,7 +50,7 @@ export default function DashboardPage() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">Dashboard Geral</h1>
-          <p className="text-muted-foreground">Bem-vindo ao Nexus Patrimônio. Visão geral do inventário e operações.</p>
+          <p className="text-muted-foreground">Bem-vindo ao sistema de Patrimônio. Visão geral do inventário e operações.</p>
         </div>
 
         {/* Stats Grid */}
@@ -217,9 +217,9 @@ export default function DashboardPage() {
             <CardContent>
               <div className="space-y-4">
                 {[
-                  { user: "Admin Nexus", action: "Criou Equipamento", entity: "PAT0099", date: "10 min atrás" },
+                  { user: "Admin", action: "Criou Equipamento", entity: "PAT0099", date: "10 min atrás" },
                   { user: "Tec. Carlos", action: "Abriu Manutenção", entity: "PAT0021", date: "1 hora atrás" },
-                  { user: "Admin Nexus", action: "Aprovou Empréstimo", entity: "JOÃO SILVA", date: "2 horas atrás" },
+                  { user: "Admin", action: "Aprovou Empréstimo", entity: "JOÃO SILVA", date: "2 horas atrás" },
                   { user: "Sist. Import", action: "Lote Equipamentos", entity: "23 itens", date: "Ontem" },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-4 text-sm">

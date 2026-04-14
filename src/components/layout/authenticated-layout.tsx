@@ -1,4 +1,3 @@
-
 import { Header } from "./header";
 import { SidebarNav } from "@/components/navigation/sidebar-nav";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -15,7 +14,7 @@ export default function AuthenticatedLayout({
       <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r bg-card md:flex">
         <div className="flex h-16 items-center border-b px-6">
           <Shield className="h-6 w-6 text-primary mr-2" />
-          <span className="text-xl font-bold tracking-tight text-primary">Nexus Patrimônio</span>
+          <span className="text-xl font-bold tracking-tight text-primary">Patrimônio</span>
         </div>
         <ScrollArea className="flex-1 py-4">
           <SidebarNav />
