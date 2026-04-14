@@ -1,4 +1,3 @@
-
 "use client";
 
 import AuthenticatedLayout from "@/components/layout/authenticated-layout";
@@ -9,10 +8,11 @@ import {
   Handshake, 
   Hammer, 
   AlertTriangle,
-  ArrowUpRight,
-  TrendingUp,
   Activity,
-  History
+  History,
+  PlusCircle,
+  ScanQrCode,
+  Upload
 } from "lucide-react";
 import { 
   BarChart, 

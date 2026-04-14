@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -20,8 +19,18 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { intelligentImportFieldMapping } from "@/ai/flows/intelligent-import-field-mapping";
 import { useToast } from "@/hooks/use-toast";
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
+import Link from "next/link";
 
 type ImportStep = 'upload' | 'mapping' | 'preview' | 'result';
 
@@ -163,7 +172,7 @@ export default function ImportarDadosPage() {
                           </div>
                           <ArrowRight className="h-4 w-4 text-muted-foreground" />
                           <div className="flex-1">
-                            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Coluna no Arquivo</p>
+                            <Label className="text-xs text-muted-foreground uppercase tracking-wider">Coluna no Arquivo</Label>
                             <div className="flex items-center gap-2">
                               <Badge variant={fileCol ? "outline" : "destructive"} className={fileCol ? "bg-primary/5 text-primary border-primary/20" : ""}>
                                 {fileCol || "Não encontrado"}
