@@ -53,3 +53,13 @@
 .animate-menu-shine {
   animation: menu-shine 0.7s ease-in-out;
 }
+
+/* Animação suave de piscar para alertas urgentes */
+@keyframes urgent-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.animate-pulse-fast {
+  animation: urgent-pulse 0.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

@@ -10,6 +10,7 @@ import { Shield, Clock, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 export default function AuthenticatedLayout({
   children,
@@ -45,7 +46,7 @@ export default function AuthenticatedLayout({
     sessionStorage.clear();
     toast({
       variant: "destructive",
-      title: "Logout Efetuado",
+      title: "Sessão Encerrada",
       description: message,
     });
     router.push("/login");
@@ -56,6 +57,8 @@ export default function AuthenticatedLayout({
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
+
+  const isUrgent = timeLeft <= 60;
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -77,11 +80,22 @@ export default function AuthenticatedLayout({
             </SidebarContent>
             <SidebarFooter className="p-4 border-t space-y-3">
               {isTestMode && (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-2 space-y-1 group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
-                  <div className="flex items-center gap-2 text-amber-700 font-bold text-[10px] uppercase group-data-[collapsible=icon]:hidden">
-                    <Clock className="h-3 w-3" /> Sessão de Teste
+                <div className={cn(
+                  "border rounded-lg p-2 space-y-1 transition-all duration-300 group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:justify-center",
+                  isUrgent 
+                    ? "bg-red-50 border-red-300 animate-pulse" 
+                    : "bg-amber-50 border-amber-200"
+                )}>
+                  <div className={cn(
+                    "flex items-center gap-2 font-bold text-[10px] uppercase group-data-[collapsible=icon]:hidden",
+                    isUrgent ? "text-red-700" : "text-amber-700"
+                  )}>
+                    <Clock className="h-3 w-3" /> {isUrgent ? "Expira em breve!" : "Sessão de Teste"}
                   </div>
-                  <p className="text-[14px] font-mono font-bold text-amber-600 text-center group-data-[collapsible=icon]:text-[10px]">
+                  <p className={cn(
+                    "text-[14px] font-mono font-bold text-center group-data-[collapsible=icon]:text-[9px]",
+                    isUrgent ? "text-red-600" : "text-amber-600"
+                  )}>
                     {formatTime(timeLeft)}
                   </p>
                 </div>
@@ -97,8 +111,15 @@ export default function AuthenticatedLayout({
           <div className="flex flex-1 flex-col">
             <Header />
             {isTestMode && (
-              <div className="bg-amber-500 text-white text-center py-1 text-[10px] font-bold flex items-center justify-center gap-2">
-                <AlertTriangle className="h-3 w-3" /> MODO TESTE ATIVO: DADOS NÃO SERÃO GRAVADOS.
+              <div className={cn(
+                "text-white text-center py-1 text-[10px] font-bold flex items-center justify-center gap-2 transition-colors",
+                isUrgent ? "bg-red-600 animate-pulse" : "bg-amber-500"
+              )}>
+                <AlertTriangle className="h-3 w-3" /> 
+                {isUrgent 
+                  ? "ATENÇÃO: A SESSÃO DE TESTE EXPIRARÁ EM ALGUNS SEGUNDOS!" 
+                  : "MODO TESTE ATIVO: DADOS NÃO SERÃO GRAVADOS."
+                }
               </div>
             )}
             <main className="flex-1 p-4 md:p-8">
