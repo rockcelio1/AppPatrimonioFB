@@ -1,4 +1,3 @@
-
 "use client";
 
 import AuthenticatedLayout from "@/components/layout/authenticated-layout";
@@ -17,15 +16,15 @@ import { Badge } from "@/components/ui/badge";
 import { 
   Plus, 
   Search, 
-  MoreHorizontal, 
   UserPlus, 
-  Mail, 
   Building2,
   Trash2,
-  Edit
+  Edit,
+  Cloud
 } from "lucide-react";
 import { MOCK_USERS } from "@/services/mock-data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Link from "next/link";
 
 export default function UsuariosPage() {
   return (
@@ -36,10 +35,18 @@ export default function UsuariosPage() {
             <h1 className="text-3xl font-bold tracking-tight">Gestão de Usuários</h1>
             <p className="text-muted-foreground">Administre perfis, acessos e vinculações de ativos aos colaboradores.</p>
           </div>
-          <Button className="gap-2">
-            <UserPlus className="h-4 w-4" />
-            Cadastrar Usuário
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" className="gap-2" asChild>
+              <Link href="/integracao-microsoft">
+                <Cloud className="h-4 w-4 text-primary" />
+                Sincronizar M365
+              </Link>
+            </Button>
+            <Button className="gap-2">
+              <UserPlus className="h-4 w-4" />
+              Cadastrar Usuário
+            </Button>
+          </div>
         </div>
 
         <div className="flex gap-4">

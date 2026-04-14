@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -51,6 +50,7 @@ export default function NovoEmprestimoPage() {
           <p className="text-xs text-muted-foreground">Registrar a entrega do equipamento para um usuário</p>
         </div>
 
+        {/* Passo 1: Equipamento */}
         <Card className="shadow-sm border-slate-200">
           <CardHeader className="py-4 bg-slate-50/50 border-b">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
@@ -96,6 +96,7 @@ export default function NovoEmprestimoPage() {
           </CardContent>
         </Card>
 
+        {/* Passo 2: Usuário */}
         <Card className="shadow-sm border-slate-200">
           <CardHeader className="py-4 bg-slate-50/50 border-b">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
@@ -138,6 +139,7 @@ export default function NovoEmprestimoPage() {
           </CardContent>
         </Card>
 
+        {/* Passo 3: Detalhes */}
         <Card className="shadow-sm border-slate-200">
           <CardHeader className="py-4 bg-slate-50/50 border-b">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
@@ -151,7 +153,6 @@ export default function NovoEmprestimoPage() {
               <Input 
                 id="previsao" 
                 type="date" 
-                placeholder="dd/mm/aaaa" 
                 className="h-10 border-slate-200 text-sm max-w-[300px]" 
               />
             </div>
@@ -166,6 +167,7 @@ export default function NovoEmprestimoPage() {
           </CardContent>
         </Card>
 
+        {/* Passo 4: Confirmação */}
         <Card className="shadow-sm border-emerald-100 bg-emerald-50/10">
           <CardHeader className="py-4 bg-emerald-50/40 border-b border-emerald-100">
             <CardTitle className="text-sm font-semibold flex items-center gap-2 text-emerald-900">

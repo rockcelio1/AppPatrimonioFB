@@ -1,5 +1,3 @@
-
-# Configurações para o Firebase App Hosting
 runConfig:
   maxInstances: 2
   cpu: 1

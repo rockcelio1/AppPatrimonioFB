@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -76,7 +75,7 @@ export function SidebarNav() {
               <span>Usuários</span>
             </div>
           </AccordionTrigger>
-          <AccordionContent className="pt-1 pb-1 ml-4 space-y-1 border-l-2 border-slate-100 ml-6">
+          <AccordionContent className="pt-1 pb-1 ml-6 space-y-1 border-l-2 border-slate-100">
             <Link
               href="/usuarios"
               className={cn(
