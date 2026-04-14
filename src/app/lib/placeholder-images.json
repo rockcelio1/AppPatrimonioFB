@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-dashboard",
+      "description": "Dashboard overview background",
+      "imageUrl": "https://picsum.photos/seed/nexus-dashboard/1200/400",
+      "imageHint": "corporate office"
+    },
+    {
+      "id": "equipment-laptop",
+      "description": "Representative laptop image",
+      "imageUrl": "https://picsum.photos/seed/laptop/400/300",
+      "imageHint": "laptop computer"
+    },
+    {
+      "id": "avatar-user",
+      "description": "Default user avatar",
+      "imageUrl": "https://picsum.photos/seed/user-avatar/100/100",
+      "imageHint": "person portrait"
+    }
+  ]
+}
