@@ -11,8 +11,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { 
   ArrowLeft, 
   Search, 
-  Laptop, 
-  User, 
   Handshake, 
   ChevronUp, 
   ChevronDown 
@@ -187,7 +185,7 @@ export default function NovoEmprestimoPage() {
               </div>
               <div className="space-y-1">
                 <Label className="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Responsável</Label>
-                <p className="text-xs font-bold text-slate-900">Célio Faria</p>
+                <p className="text-xs font-bold text-slate-900">Responsável Logado</p>
               </div>
               <div className="space-y-1">
                 <Label className="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Previsão Devolução</Label>

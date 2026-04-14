@@ -1,9 +1,7 @@
 
-# Settings to manage and configure a Firebase App Hosting backend.
-# https://firebase.google.com/docs/app-hosting/configure
-
+# Configurações para o Firebase App Hosting
 runConfig:
-  maxInstances: 1
+  maxInstances: 2
   cpu: 1
   memoryMiB: 512
 
