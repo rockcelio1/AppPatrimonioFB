@@ -56,18 +56,42 @@ export default function ImportarDadosPage() {
 
   const startMapping = async () => {
     setIsProcessing(true);
-    // Simulate column extraction from file
-    const fileColumns = ['patrimonio', 'categoria', 'marca', 'modelo', 'n_serie', 'tag_servico', 'situacao', 'local'];
+    
+    // Default columns for simulation
+    let fileColumns = ['patrimonio', 'categoria', 'marca', 'modelo', 'n_serie', 'tag_servico', 'situacao', 'local'];
+    
+    // Try to extract real keys if it's a JSON file
+    if (selectedFile && selectedFile.name.endsWith('.json')) {
+      try {
+        const text = await selectedFile.text();
+        const json = JSON.parse(text);
+        const firstItem = Array.isArray(json) ? json[0] : json;
+        if (firstItem && typeof firstItem === 'object') {
+          fileColumns = Object.keys(firstItem);
+        }
+      } catch (e) {
+        // Fallback to defaults if parsing fails
+      }
+    }
     
     try {
       const result = await intelligentImportFieldMapping({
         fileColumnNames: fileColumns,
         systemFieldNames: systemFields
       });
-      setMappings(result.suggestedMappings);
-      setCurrentStep('mapping');
+      
+      if (result && result.suggestedMappings) {
+        setMappings(result.suggestedMappings);
+        setCurrentStep('mapping');
+      } else {
+        throw new Error("Resposta inválida da IA");
+      }
     } catch (error) {
-      toast({ variant: "destructive", title: "Erro no mapeamento", description: "Não foi possível sugerir o mapeamento automático." });
+      toast({ 
+        variant: "destructive", 
+        title: "Erro no mapeamento", 
+        description: "Não foi possível sugerir o mapeamento automático. Verifique sua conexão e tente novamente." 
+      });
     } finally {
       setIsProcessing(false);
     }

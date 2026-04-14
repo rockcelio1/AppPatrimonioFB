@@ -51,10 +51,17 @@ For example, if a system field is 'patrimonyNumber', a good match from file colu
 
 If no suitable match is found for a system field in the provided file column names, use 'null'.
 
-System Data Fields: {{{JSON.stringify(systemFieldNames)}}}
-File Column/Node Names: {{{JSON.stringify(fileColumnNames)}}}
+System Data Fields:
+{{#each systemFieldNames}}
+- {{this}}
+{{/each}}
 
-Output the mapping as a JSON object where keys are the system field names and values are the suggested file column names (or null if no match). Make sure the output is a valid JSON object.
+File Column/Node Names:
+{{#each fileColumnNames}}
+- {{this}}
+{{/each}}
+
+Output the mapping as a JSON object where keys are the system field names and values are the suggested file column names (or null if no match). Make sure the output is a valid JSON object matching the defined schema.
 `,
 });
 
@@ -66,6 +73,9 @@ const intelligentImportFieldMappingFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await intelligentImportFieldMappingPrompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('Failed to generate suggested mappings from AI.');
+    }
+    return output;
   }
 );
