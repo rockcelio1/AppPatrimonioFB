@@ -2,8 +2,8 @@
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
+import { getAuth as getFirebaseAuth, Auth } from 'firebase/auth';
+import { getFirestore as getFirebaseFirestore, Firestore } from 'firebase/firestore'
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
@@ -35,10 +35,16 @@ export function initializeFirebase() {
 export function getSdks(firebaseApp: FirebaseApp) {
   return {
     firebaseApp,
-    auth: getAuth(firebaseApp),
-    firestore: getFirestore(firebaseApp)
+    auth: getFirebaseAuth(firebaseApp),
+    firestore: getFirebaseFirestore(firebaseApp)
   };
 }
+
+/** Utility to get the Firestore instance outside of React components */
+export const getFirestore = (): Firestore => initializeFirebase().firestore;
+
+/** Utility to get the Auth instance outside of React components */
+export const getAuth = (): Auth => initializeFirebase().auth;
 
 export * from './provider';
 export * from './client-provider';
