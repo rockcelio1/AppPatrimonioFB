@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import AuthenticatedLayout from "@/components/layout/authenticated-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,10 @@ import {
   CheckCircle2,
   AlertTriangle,
   RotateCcw,
-  ArrowRight
+  ArrowRight,
+  Pencil,
+  Eraser,
+  Check
 } from "lucide-react";
 import Link from "next/link";
 import { MOCK_LOANS } from "@/services/mock-data";
@@ -42,6 +45,104 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+
+// Componente de Assinatura Digital Simples
+function SignaturePad({ onSave, onClear }: { onSave: (dataUrl: string) => void, onClear: () => void }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [hasSignature, setHasSignature] = useState(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    const getPos = (e: MouseEvent | TouchEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+      const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    };
+
+    const startDrawing = (e: MouseEvent | TouchEvent) => {
+      setIsDrawing(true);
+      const { x, y } = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      setHasSignature(true);
+    };
+
+    const draw = (e: MouseEvent | TouchEvent) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const { x, y } = getPos(e);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    };
+
+    const stopDrawing = () => {
+      setIsDrawing(false);
+      onSave(canvas.toDataURL());
+    };
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('touchstart', startDrawing, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    canvas.addEventListener('touchend', stopDrawing);
+
+    return () => {
+      canvas.removeEventListener('mousedown', startDrawing);
+      canvas.removeEventListener('mousemove', draw);
+      canvas.removeEventListener('mouseup', stopDrawing);
+      canvas.removeEventListener('touchstart', startDrawing);
+      canvas.removeEventListener('touchmove', draw);
+      canvas.removeEventListener('touchend', stopDrawing);
+    };
+  }, [isDrawing, onSave]);
+
+  const clear = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    setHasSignature(false);
+    onClear();
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <Label className="text-[10px] font-bold uppercase text-slate-500">Assinatura Digital (Toque na tela)</Label>
+        <Button variant="ghost" size="sm" onClick={clear} className="h-6 text-[10px] gap-1">
+          <Eraser className="h-3 w-3" /> Limpar
+        </Button>
+      </div>
+      <div className="border-2 border-dashed border-slate-200 rounded-lg bg-white overflow-hidden touch-none">
+        <canvas 
+          ref={canvasRef} 
+          width={400} 
+          height={150} 
+          className="w-full h-[150px] cursor-crosshair"
+        />
+      </div>
+      {!hasSignature && <p className="text-[9px] text-center text-muted-foreground italic">Assine dentro da área pontilhada</p>}
+    </div>
+  );
+}
 
 export default function EmprestimosPage() {
   const { toast } = useToast();
@@ -50,21 +151,41 @@ export default function EmprestimosPage() {
   const [sendToPrivateEmail, setSendToPrivateEmail] = useState(false);
   const [privateEmail, setPrivateEmail] = useState("");
   const [selectedLoan, setSelectedLoan] = useState<any>(null);
+  
+  const [signatureTermo, setSignatureTermo] = useState<string | null>(null);
+  const [signatureDevolucao, setSignatureDevolucao] = useState<string | null>(null);
+  const [isSigned, setIsSigned] = useState(false);
 
   const handleOpenTermo = (loan: any) => {
     setSelectedLoan(loan);
+    setSignatureTermo(null);
+    setIsSigned(false);
     setIsTermoOpen(true);
   };
 
   const handleOpenDevolver = (loan: any) => {
     setSelectedLoan(loan);
+    setSignatureDevolucao(null);
     setIsDevolverOpen(true);
   };
 
+  const confirmSignature = () => {
+    if (!signatureTermo) {
+      toast({ variant: "destructive", title: "Assinatura ausente", description: "Por favor, colha a assinatura do usuário." });
+      return;
+    }
+    setIsSigned(true);
+    toast({ title: "Termo Assinado", description: "A assinatura digital foi vinculada ao documento com sucesso." });
+  };
+
   const confirmDevolucao = () => {
+    if (!signatureDevolucao) {
+      toast({ variant: "destructive", title: "Assinatura ausente", description: "A assinatura de quitação é obrigatória." });
+      return;
+    }
     toast({
       title: "Devolução registrada",
-      description: `Equipamento devolvido com sucesso. ${sendToPrivateEmail ? `Termo enviado para ${privateEmail}` : ""}`,
+      description: `Equipamento devolvido com sucesso e termo de quitação assinado. ${sendToPrivateEmail ? `Enviado para ${privateEmail}` : ""}`,
     });
     setIsDevolverOpen(false);
   };
@@ -246,36 +367,51 @@ export default function EmprestimosPage() {
               <ul className="list-disc pl-5 space-y-2 text-xs">
                 <li><strong>Uso Profissional:</strong> O equipamento destina-se exclusivamente ao uso em atividades laborais.</li>
                 <li><strong>Zelo e Guarda:</strong> Comprometo-me a zelar pela integridade física dos ativos, protegendo-os contra quedas, líquidos, calor excessivo ou roubo.</li>
-                <li><strong>Segurança da Informação:</strong> Declaro estar ciente das políticas de segurança da empresa, não sendo permitida a instalação de softwares não autorizados ou o compartilhamento de senhas.</li>
-                <li><strong>LGPD:</strong> Os dados armazenados neste dispositivo devem ser tratados conforme as diretrizes de privacidade da empresa, sendo vedado o armazenamento de dados pessoais sensíveis sem base legal.</li>
-                <li><strong>Devolução:</strong> Em caso de desligamento ou solicitação do gestor, o equipamento deve ser devolvido imediatamente no mesmo estado de conservação recebido.</li>
+                <li><strong>Segurança da Informação:</strong> Declaro estar ciente das políticas de segurança da empresa.</li>
+                <li><strong>LGPD:</strong> Os dados armazenados neste dispositivo devem ser tratados conforme as diretrizes de privacidade.</li>
               </ul>
 
-              <div className="mt-8 pt-8 border-t flex flex-col items-center gap-2">
-                <div className="w-64 border-b border-slate-900 mb-2"></div>
-                <p className="text-xs font-bold uppercase">João Silva</p>
-                <p className="text-[10px] text-muted-foreground italic">Assinado digitalmente em 01/10/2023 09:00:15 - IP: 192.168.1.45</p>
+              {/* Área de Assinatura conforme solicitado */}
+              <div className="mt-6 pt-4 border-t-2 border-slate-200">
+                {isSigned && signatureTermo ? (
+                  <div className="flex flex-col items-center animate-in fade-in zoom-in-95">
+                    <img src={signatureTermo} alt="Assinatura" className="h-20 border-b border-slate-900" />
+                    <p className="text-[10px] font-bold mt-1">ASSINADO DIGITALMENTE</p>
+                    <p className="text-[9px] text-muted-foreground italic">Em {new Date().toLocaleString('pt-BR')}</p>
+                  </div>
+                ) : (
+                  <SignaturePad 
+                    onSave={(data) => setSignatureTermo(data)} 
+                    onClear={() => setSignatureTermo(null)} 
+                  />
+                )}
               </div>
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsTermoOpen(false)}>Fechar Visualização</Button>
-              <Button className="gap-2 bg-blue-600">
-                <Mail className="h-4 w-4" /> Enviar por E-mail
-              </Button>
+            <DialogFooter className="flex flex-col sm:flex-row gap-2">
+              <Button variant="outline" onClick={() => setIsTermoOpen(false)}>Fechar</Button>
+              {!isSigned ? (
+                <Button className="bg-blue-600 gap-2" onClick={confirmSignature}>
+                  <Pencil className="h-4 w-4" /> Assinar Termo
+                </Button>
+              ) : (
+                <Button className="bg-emerald-600 gap-2">
+                  <Mail className="h-4 w-4" /> Enviar Cópia Assinada
+                </Button>
+              )}
             </DialogFooter>
           </DialogContent>
         </Dialog>
 
         {/* Dialog Devolução */}
         <Dialog open={isDevolverOpen} onOpenChange={setIsDevolverOpen}>
-          <DialogContent>
+          <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <RotateCcw className="h-5 w-5 text-slate-900" />
                 Registrar Devolução de Ativo
               </DialogTitle>
               <DialogDescription>
-                Confirme o recebimento dos equipamentos e gere o termo de quitação.
+                Confirme o recebimento e colha a assinatura de quitação.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
@@ -286,12 +422,9 @@ export default function EmprestimosPage() {
               
               <div className="space-y-3">
                 <div className="flex items-center space-x-2">
-                  <Checkbox 
-                    id="condition" 
-                    defaultChecked 
-                  />
-                  <Label htmlFor="condition" className="text-xs cursor-pointer">
-                    Confirmo que os itens foram devolvidos em bom estado.
+                  <Checkbox id="condition" defaultChecked />
+                  <Label htmlFor="condition" className="text-xs cursor-pointer font-medium">
+                    Itens conferidos e em bom estado.
                   </Label>
                 </div>
                 
@@ -302,21 +435,27 @@ export default function EmprestimosPage() {
                     onCheckedChange={(checked) => setSendToPrivateEmail(checked as boolean)}
                   />
                   <Label htmlFor="email-toggle" className="text-xs cursor-pointer">
-                    Enviar cópia do termo para e-mail particular do usuário?
+                    Enviar termo de quitação para e-mail particular?
                   </Label>
                 </div>
 
                 {sendToPrivateEmail && (
-                  <div className="animate-in fade-in slide-in-from-top-2">
-                    <Label className="text-[10px] font-bold uppercase text-slate-500">E-mail Particular</Label>
+                  <div className="animate-in fade-in slide-in-from-top-1">
                     <Input 
                       placeholder="exemplo@gmail.com" 
-                      className="h-9 mt-1"
+                      className="h-9"
                       value={privateEmail}
                       onChange={(e) => setPrivateEmail(e.target.value)}
                     />
                   </div>
                 )}
+
+                <div className="pt-2">
+                  <SignaturePad 
+                    onSave={(data) => setSignatureDevolucao(data)} 
+                    onClear={() => setSignatureDevolucao(null)} 
+                  />
+                </div>
               </div>
             </div>
             <DialogFooter>
@@ -325,7 +464,7 @@ export default function EmprestimosPage() {
                 className="bg-slate-900 hover:bg-slate-800 gap-2"
                 onClick={confirmDevolucao}
               >
-                Confirmar Devolução <ArrowRight className="h-4 w-4" />
+                Confirmar Devolução <Check className="h-4 w-4" />
               </Button>
             </DialogFooter>
           </DialogContent>
