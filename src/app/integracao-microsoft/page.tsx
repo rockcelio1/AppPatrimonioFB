@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import { 
-  CloudSync, 
+  Cloud, 
   Settings2, 
   Activity, 
   History, 
@@ -79,7 +79,7 @@ export default function IntegracaoMicrosoftPage() {
       { p: 10, m: "Autenticando no Microsoft Entra ID..." },
       { p: 30, m: "Obtendo Token Delta..." },
       { p: 50, m: "Lendo usuários do Graph API (Página 1)..." },
-      { p: 70, m: "Comparando com base local (Nexus DB)..." },
+      { p: 70, m: "Comparando com base local (Patrimônio DB)..." },
       { p: 90, m: "Atualizando registros e inativando usuários..." },
       { p: 100, m: "Sincronização concluída com sucesso!" }
     ];
@@ -104,7 +104,7 @@ export default function IntegracaoMicrosoftPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-              <CloudSync className="h-8 w-8 text-primary" />
+              <Cloud className="h-8 w-8 text-primary" />
               Integração Microsoft 365
             </h1>
             <p className="text-muted-foreground">Sincronização corporativa de usuários via Microsoft Graph (Entra ID).</p>
@@ -143,7 +143,6 @@ export default function IntegracaoMicrosoftPage() {
           </TabsList>
 
           <div className="mt-6">
-            {/* Aba Status */}
             <TabsContent value="status">
               <div className="grid gap-6 md:grid-cols-3">
                 <Card className="md:col-span-2">
@@ -177,7 +176,7 @@ export default function IntegracaoMicrosoftPage() {
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Status do Token Delta:</span>
-                        <Badge className="bg-emerald-500">Válido</Badge>
+                        <Badge className="bg-emerald-500 text-white">Válido</Badge>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Webhook Microsoft:</span>
@@ -201,7 +200,6 @@ export default function IntegracaoMicrosoftPage() {
               </div>
             </TabsContent>
 
-            {/* Aba Configuração */}
             <TabsContent value="config">
               <Card>
                 <CardHeader>
@@ -253,7 +251,6 @@ export default function IntegracaoMicrosoftPage() {
               </Card>
             </TabsContent>
 
-            {/* Aba Sincronização */}
             <TabsContent value="sync">
               <Card>
                 <CardHeader>
@@ -318,7 +315,6 @@ export default function IntegracaoMicrosoftPage() {
               </Card>
             </TabsContent>
 
-            {/* Aba Logs */}
             <TabsContent value="logs">
               <Card>
                 <CardHeader className="pb-3">
@@ -382,4 +378,3 @@ export default function IntegracaoMicrosoftPage() {
     </AuthenticatedLayout>
   );
 }
-
